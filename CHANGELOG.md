@@ -6,6 +6,20 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-27
+
+Email Analyser is now **Email Inspector**, part of the Minerva cybersecurity suite.
+Full notes: [docs/releases/v0.15.0.md](docs/releases/v0.15.0.md).
+
+### Changed
+
+- **Breaking:** renamed the app to Email Inspector and the repository to `minerva-email-inspector`
+  ([ADR 0016](docs/adr/0016-rename-to-email-inspector.md)). GitHub redirects old repository URLs.
+- **Breaking:** bundle identifier is `io.github.alexisroe.minerva-email-inspector` (the OS sees a new
+  app), the binary is `email-inspector-app`, the log filter variable is `EMAIL_INSPECTOR_LOG`.
+- SIEM preview fields use the prefix `email_inspector.*`; demo mode storage keys use `ei.demo*`, so
+  demo settings start from the defaults.
+
 ## [0.14.0] - 2026-12-10
 
 UI and UX review: calmer top bar, icon case tabs, sticky section bars, a notes drawer with dated
@@ -427,23 +441,24 @@ features yet. Full notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
   Semgrep, CodeQL, osv-scanner, gitleaks, zizmor; release workflow with SBOMs, checksums and attestations.
 - Documentation: ADRs 0001–0011, threat model, privacy notes, development setup, build guide.
 
-[Unreleased]: https://github.com/AlexisRoe/email-analyser/compare/v0.14.0...HEAD
-[0.14.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.13.0...v0.14.0
-[0.13.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.12.0...v0.13.0
-[0.12.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.11.0...v0.12.0
-[0.11.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.10.0...v0.11.0
-[0.10.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.9.1...v0.10.0
-[0.9.1]: https://github.com/AlexisRoe/email-analyser/compare/v0.9.0...v0.9.1
-[0.9.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.8.0...v0.9.0
-[0.8.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.7.0...v0.8.0
-[0.7.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.6.0...v0.7.0
-[0.6.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.5.1...v0.6.0
-[0.5.1]: https://github.com/AlexisRoe/email-analyser/compare/v0.5.0...v0.5.1
-[0.5.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.3.2...v0.4.0
-[0.3.2]: https://github.com/AlexisRoe/email-analyser/compare/v0.3.1...v0.3.2
-[0.3.1]: https://github.com/AlexisRoe/email-analyser/compare/v0.3.0...v0.3.1
-[0.3.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.2.1...v0.3.0
-[0.2.1]: https://github.com/AlexisRoe/email-analyser/compare/v0.2.0...v0.2.1
-[0.2.0]: https://github.com/AlexisRoe/email-analyser/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/AlexisRoe/email-analyser/releases/tag/v0.1.0
+[Unreleased]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.14.0...v0.15.0
+[0.14.0]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.13.0...v0.14.0
+[0.13.0]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.12.0...v0.13.0
+[0.12.0]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.11.0...v0.12.0
+[0.11.0]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.10.0...v0.11.0
+[0.10.0]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.9.1...v0.10.0
+[0.9.1]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.9.0...v0.9.1
+[0.9.0]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.8.0...v0.9.0
+[0.8.0]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.5.1...v0.6.0
+[0.5.1]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.5.0...v0.5.1
+[0.5.0]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.3.2...v0.4.0
+[0.3.2]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.3.1...v0.3.2
+[0.3.1]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.2.1...v0.3.0
+[0.2.1]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/AlexisRoe/minerva-email-inspector/releases/tag/v0.1.0

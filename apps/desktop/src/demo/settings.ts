@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Settings } from "@/ipc/bindings";
 
-const KEY = "ea.demo.settings";
+const KEY = "ei.demo.settings";
 
 // Limits mirror the Rust validation in src-tauri/src/commands/settings.rs.
 const days = z.number().int().min(1).max(3650);

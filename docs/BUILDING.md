@@ -1,4 +1,4 @@
-# Building Email Analyser from source
+# Building Email Inspector from source
 
 There are no downloadable binaries: you build the app yourself from a verified release tag.
 
@@ -10,7 +10,7 @@ prerequisites for your OS listed in [`dev-setup.md`](dev-setup.md#prerequisites-
 ## 2. Get and verify the source
 
 ```bash
-git clone https://github.com/AlexisRoe/email-analyser.git && cd email-analyser
+git clone https://github.com/AlexisRoe/minerva-email-inspector.git && cd minerva-email-inspector
 git fetch --tags
 git verify-tag vX.Y.Z        # must report a good signature from the maintainer key
 git checkout vX.Y.Z
@@ -48,9 +48,9 @@ the source or the lockfile:
 
 ```bash
 cargo install cargo-audit --locked   # once
-cargo audit bin target/release/email-analyser-app            # Linux
-cargo audit bin "target/release/bundle/macos/Email Analyser.app/Contents/MacOS/email-analyser-app"
-cargo audit bin target\release\email-analyser-app.exe        # Windows
+cargo audit bin target/release/email-inspector-app            # Linux
+cargo audit bin "target/release/bundle/macos/Email Inspector.app/Contents/MacOS/email-inspector-app"
+cargo audit bin target\release\email-inspector-app.exe        # Windows
 ```
 
 Trivy, Grype and osv-scanner read the same data. The CycloneDX SBOMs attached to each release

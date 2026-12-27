@@ -61,7 +61,7 @@ test("mail providers and SIEM save through the backend", async () => {
   await act(() => result.current.siem.saveToken("tok-9876"));
   await waitFor(() => expect(result.current.siem.tokenHint).toBe("9876"));
   act(() => result.current.siem.preview());
-  await waitFor(() => expect(result.current.siem.previewText).toContain("email_analyser.verdict"));
+  await waitFor(() => expect(result.current.siem.previewText).toContain("email_inspector.verdict"));
 });
 
 test("privacy: retention and auto-lock saved; export; header groups", async () => {

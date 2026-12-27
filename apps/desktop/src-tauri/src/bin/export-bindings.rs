@@ -7,7 +7,7 @@ use std::process::ExitCode;
 
 fn main() -> ExitCode {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/ipc/bindings.ts");
-    match email_analyser_app_lib::export_bindings(&path) {
+    match email_inspector_app_lib::export_bindings(&path) {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {
             eprintln!("failed to export bindings: {err}");

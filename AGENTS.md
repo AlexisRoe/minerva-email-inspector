@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Local-first email analyser: Tauri 2 app, React UI (`apps/desktop/src`), pure-Rust backend
+Email Inspector, part of the Minerva cybersecurity suite. Local-first: Tauri 2 app, React UI (`apps/desktop/src`), pure-Rust backend
 (`apps/desktop/src-tauri` + `crates/`). Every email byte is **hostile input**. Security by design.
 
 Be extremely concise. Sacrifice grammar for the sake of concision.

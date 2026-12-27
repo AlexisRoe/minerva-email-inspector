@@ -1,6 +1,6 @@
 /** All UI text (English only). Components take strings from here, never inline literals. */
 export const strings = {
-  app: { name: "Email Analyser" },
+  app: { name: "Email Inspector" },
   nav: {
     main: "Main",
     caseSections: "Case sections",

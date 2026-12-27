@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Email Analyser",
-  "version": "0.14.0",
-  "identifier": "io.github.alexisroe.email-analyser",
+  "productName": "Email Inspector",
+  "version": "0.15.0",
+  "identifier": "io.github.alexisroe.minerva-email-inspector",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:5173",
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Email Analyser",
+        "title": "Email Inspector",
         "width": 1280,
         "height": 800,
         "minWidth": 900,
@@ -81,7 +81,7 @@
       "icons/icon.ico"
     ],
     "category": "Utility",
-    "shortDescription": "Local-first email analyser",
+    "shortDescription": "Local-first email inspector",
     "macOS": { "signingIdentity": "-", "hardenedRuntime": true },
     "windows": { "allowDowngrades": false }
   }

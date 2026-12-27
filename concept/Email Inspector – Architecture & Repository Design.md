@@ -1,6 +1,8 @@
-# Email Analyser – Architecture & Repository Design
+# Email Inspector – Architecture & Repository Design
 
 Dec 7, 2026 · @Alexis
+
+Part of the Minerva cybersecurity suite; renamed in v0.15.0 ([ADR 0016](../docs/adr/0016-rename-to-email-inspector.md)).
 
 ## Summary and key decisions
 
@@ -241,7 +243,7 @@ Every choice is mainstream, actively maintained and works on all four targets; v
 One monorepo with a Cargo workspace and a pnpm workspace; the TypeScript bindings are generated from Rust. Folders map to trust zones, so a reviewer sees from the path which boundary a change touches.
 
 ```text
-email-analyser/
+minerva-email-inspector/
 ├─ apps/
 │  └─ desktop/                     # the one Tauri app (desktop + iPadOS)
 │     ├─ src/                      # React UI (untrusted zone: renders hostile content)
@@ -330,7 +332,7 @@ A new developer needs `git`, `mise` and the platform's native build tools; `mise
 ### One-time setup
 
 ```bash
-git clone <repo> && cd email-analyser
+git clone <repo> && cd minerva-email-inspector
 mise trust && mise install        # Node, pnpm, Rust, just at pinned versions
 just setup                        # pnpm install --frozen-lockfile, cargo fetch --locked, cargo install of dev tools, lefthook install
 just bindings                     # export TypeScript bindings from the Rust commands

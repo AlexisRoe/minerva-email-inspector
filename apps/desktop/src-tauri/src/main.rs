@@ -3,5 +3,5 @@
 #![forbid(unsafe_code)]
 
 fn main() {
-    email_analyser_app_lib::run();
+    email_inspector_app_lib::run();
 }

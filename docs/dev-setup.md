@@ -16,7 +16,7 @@ Rust is installed through `rustup`, which reads the pinned version from `rust-to
 ## One-time setup
 
 ```bash
-git clone git@github.com:AlexisRoe/email-analyser.git && cd email-analyser
+git clone git@github.com:AlexisRoe/minerva-email-inspector.git && cd minerva-email-inspector
 bash scripts/first-setup.sh
 ```
 
