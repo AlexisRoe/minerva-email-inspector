@@ -5,6 +5,7 @@ import {
   attachmentLookFor,
   doubleExtension,
   mimeOf,
+  signatureRange,
   typeCheck,
 } from "./attachments-model";
 import type { BodyFinding } from "./body-model";
@@ -111,4 +112,19 @@ test("look-for: clean, unchecked and name-only mismatch", () => {
   expect(unchecked.map((i) => i.tone)).toEqual(["neutral", "verified", "neutral"]);
   const byName = attachmentLookFor(attachmentCards([att({ filename: "logo.pdf" })], [], []));
   expect(byName[0]?.result).toBe("name hides PNG");
+});
+
+test("signature range: across rows; none without marks", () => {
+  const hexRow = (offset: number, highlights: { start: number; len: number }[]) => ({
+    offset,
+    hex: "",
+    ascii: "",
+    highlights,
+  });
+  expect(signatureRange([])).toBeNull();
+  expect(signatureRange([hexRow(0, [])])).toBeNull();
+  expect(signatureRange([hexRow(0, [{ start: 0, len: 5 }])])).toEqual({ first: 0, last: 4 });
+  expect(
+    signatureRange([hexRow(0, [{ start: 12, len: 4 }]), hexRow(16, [{ start: 0, len: 2 }])]),
+  ).toEqual({ first: 12, last: 17 });
 });

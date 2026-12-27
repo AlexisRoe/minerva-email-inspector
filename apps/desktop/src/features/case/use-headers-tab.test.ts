@@ -6,7 +6,7 @@ import { mockCommands } from "@/ipc/bindings";
 import { queryWrapper } from "@/test-utils";
 import { useHeadersTab } from "./use-headers-tab";
 
-vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
+vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn(), useSearch: () => ({}) }));
 
 beforeEach(() => {
   mockCommands(createDemoBackend({ storage: localStorage, analysisMs: 1 }));

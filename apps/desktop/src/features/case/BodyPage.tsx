@@ -1,13 +1,12 @@
 import { useParams } from "@tanstack/react-router";
-import { SubBar, SubBarTabs } from "@/components/SubBar";
-import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "minerva-ui-lib/components/tabs";
+import { FindingList } from "@/components/custom/FindingList";
 import { strings } from "@/lib/strings";
 import { RenderedBody, TextBody } from "./BodyContent";
+import { NotReady, SectionTitle, Split } from "./CaseView";
 import { EmailHeaderBlock } from "./EmailHeaderBlock";
 import { FindingDetail } from "./FindingDetail";
-import { HeaderChips } from "./HeaderChips";
 import { HighlightLegend } from "./HighlightLegend";
-import { StandsOut } from "./StandsOut";
 import { useBody } from "./use-body";
 
 const t = strings.body;
@@ -16,67 +15,64 @@ export function BodyPage() {
   // Rendered only under /case/$id, which validates the id.
   const { id = "" } = useParams({ strict: false });
   const b = useBody(id);
-
-  const title = <h2 className="sr-only">{strings.case.body}</h2>;
   if (b.failed || !b.model) {
     return (
-      <>
-        {title}
-        {b.failed ? (
-          <p role="alert">{t.loadFailed}</p>
-        ) : (
-          <p className="text-muted-foreground">{t.loading}</p>
-        )}
-      </>
+      <NotReady
+        title={strings.case.body}
+        failed={b.failed}
+        loading={t.loading}
+        loadFailed={t.loadFailed}
+      />
     );
   }
   const { model } = b;
-
   return (
-    <Tabs value={b.view} onValueChange={b.setView} className="gap-4">
-      {title}
-      <SubBar actions={<HighlightLegend />}>
-        <SubBarTabs aria-label={t.views}>
+    <section className="flex flex-col gap-4">
+      <SectionTitle>{strings.case.body}</SectionTitle>
+      <Tabs value={b.view} onValueChange={(v) => b.setView(String(v))}>
+        <TabsList variant="line" aria-label={t.views}>
           <TabsTrigger value="rendered">{t.rendered}</TabsTrigger>
           <TabsTrigger value="plain">{t.plain}</TabsTrigger>
           <TabsTrigger value="source">{t.source}</TabsTrigger>
-        </SubBarTabs>
-      </SubBar>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="flex min-w-0 flex-col gap-4">
-          <HeaderChips findings={model.chips} onSelect={b.select} />
-          <div className="overflow-hidden rounded-xl border bg-card">
-            <EmailHeaderBlock
-              rows={model.headerRows}
-              attachments={model.attachments}
-              onSelect={b.select}
-            />
-            <div className="border-t bg-muted/40 p-6">
-              <TabsContent value="rendered">
-                <RenderedBody html={b.frameHtml} />
-              </TabsContent>
-              <TabsContent value="plain">
-                <TextBody label={t.plain} text={b.plain} />
-              </TabsContent>
-              <TabsContent value="source">
-                <TextBody label={t.source} text={b.source} failed={b.sourceFailed} />
-              </TabsContent>
-            </div>
-          </div>
-        </div>
-        <aside className="rounded-xl border bg-card p-6">
-          {b.selected ? (
-            <FindingDetail
-              finding={b.selected}
-              onBack={b.clearSelection}
-              onOpenIn={b.openIn}
-              onCopy={b.copy}
-            />
-          ) : (
-            <StandsOut findings={model.findings} onSelect={b.select} />
-          )}
-        </aside>
-      </div>
-    </Tabs>
+        </TabsList>
+        <Split
+          aside={
+            b.selected ? (
+              <FindingDetail finding={b.selected} onBack={b.clearSelection} onOpenIn={b.openIn} />
+            ) : (
+              <FindingList
+                title={t.standsOut}
+                description={
+                  model.findings.length === 0
+                    ? t.nothingStandsOut
+                    : t.standsOutCount(model.findings.length)
+                }
+                findings={model.findings}
+                onSelect={b.select}
+              />
+            )
+          }
+        >
+          <EmailHeaderBlock
+            rows={model.headerRows}
+            attachments={model.attachments}
+            onSelect={b.select}
+          />
+          <TabsContent value="rendered" className="flex flex-col gap-4">
+            <HighlightLegend />
+            <RenderedBody html={b.frameHtml} />
+          </TabsContent>
+          <TabsContent value="plain">
+            <TextBody label={t.plain} text={b.plain} />
+          </TabsContent>
+          <TabsContent value="source">
+            <TextBody label={t.source} text={b.source} failed={b.sourceFailed} />
+          </TabsContent>
+          {model.chips.length > 0 ? (
+            <FindingList title={t.detectedInHeaders} findings={model.chips} onSelect={b.select} />
+          ) : null}
+        </Split>
+      </Tabs>
+    </section>
   );
 }

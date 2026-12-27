@@ -1,11 +1,8 @@
-import { render, screen, within } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
-import { HeaderTable, VIRTUALISE_ABOVE } from "./HeaderTable";
+import { screen, within } from "@testing-library/react";
+import { expect, test } from "vitest";
+import { renderAt, renderUi } from "@/test-utils";
+import { HeaderPages, HeaderTable } from "./HeaderTable";
 import type { TableRow } from "./headers-model";
-
-afterEach(() => {
-  vi.restoreAllMocks();
-});
 
 const row = (index: number, over: Partial<TableRow> = {}): TableRow => ({
   index,
@@ -17,43 +14,54 @@ const row = (index: number, over: Partial<TableRow> = {}): TableRow => ({
   ...over,
 });
 
-test("renders every row up to the limit, values as text, flagged cells tinted", () => {
+test("values are text, flags are words, rows of the finding are marked", () => {
   const hostile = '<img src=x onerror="alert(1)">';
-  const rows = [
-    row(0, {
-      name: "Reply-To",
-      value: hostile,
-      group: "Identity",
-      flag: "Other domain",
-      tone: "risk",
-    }),
-    ...Array.from({ length: VIRTUALISE_ABOVE - 1 }, (_, i) => row(i + 1)),
-  ];
-  const { container } = render(<HeaderTable rows={rows} focused={[0]} />);
-  expect(screen.getAllByRole("row")).toHaveLength(VIRTUALISE_ABOVE + 1);
+  const { container } = renderUi(
+    <HeaderTable
+      rows={[
+        row(0, { name: "Reply-To", value: hostile, flag: "Other domain", tone: "risk" }),
+        row(1),
+      ]}
+      focused={[0]}
+    />,
+  );
+  expect(screen.getAllByRole("row")).toHaveLength(3);
   expect(container.querySelector("img")).toBeNull();
-  const value = screen.getByText(hostile);
-  expect(value).toHaveClass("bg-risk-soft");
   const flagged = screen.getByRole("row", { name: /Reply-To/ });
-  expect(within(flagged).getByText("Other domain")).toHaveClass("text-risk");
-  expect(flagged).toHaveClass("bg-accent");
+  expect(flagged).toHaveTextContent(hostile);
+  expect(within(flagged).getByText("Other domain")).toBeVisible();
+  expect(flagged).toHaveAttribute("data-selected");
+  expect(screen.getByRole("row", { name: /X-Test-1/ })).not.toHaveAttribute("data-selected");
 });
 
-test("virtualises above the limit: only a window of rows is in the DOM", () => {
-  // jsdom has no layout: a 600 px viewport and 52 px rows.
-  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(600);
-  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(52);
-  const rows = Array.from({ length: 1000 }, (_, i) => row(i));
-  render(<HeaderTable rows={rows} focused={[]} />);
-  const shown = screen.getAllByRole("row").length;
-  expect(shown).toBeGreaterThan(1);
-  expect(shown).toBeLessThan(100);
-  expect(screen.getByRole("table")).toHaveAttribute("aria-rowcount", "1001");
-  expect(screen.getByText("X-Test-0")).toBeInTheDocument();
-  expect(screen.queryByText("X-Test-999")).toBeNull();
+test("a long value is shown to its end; hidden characters become visible", () => {
+  renderUi(
+    <HeaderTable rows={[row(0, { value: `${"a".repeat(5000)}END\u202Etxt` })]} focused={[]} />,
+  );
+  const cell = screen.getByRole("row", { name: /X-Test-0/ });
+  expect(cell).toHaveTextContent(/END/);
+  expect(cell.textContent).toMatch(/202E/i);
 });
 
 test("empty result", () => {
-  render(<HeaderTable rows={[]} focused={[]} />);
+  renderUi(<HeaderTable rows={[]} focused={[]} />);
   expect(screen.getByText("No header matches these filters.")).toBeInTheDocument();
+});
+
+test("pages are links; a single page needs none", async () => {
+  await renderAt("/case/abc/headers", <HeaderPages id="abc" page={2} pages={3} />);
+  expect(screen.getByRole("link", { name: /next page/i })).toHaveAttribute(
+    "href",
+    "/case/abc/headers?page=3",
+  );
+  expect(screen.getByRole("link", { name: /previous page/i })).toHaveAttribute(
+    "href",
+    "/case/abc/headers?page=1",
+  );
+  expect(screen.getByRole("link", { current: "page" })).toHaveTextContent("2");
+});
+
+test("no pagination for one page", async () => {
+  await renderAt("/case/abc/headers", <HeaderPages id="abc" page={1} pages={1} />);
+  expect(screen.queryByRole("navigation")).toBeNull();
 });

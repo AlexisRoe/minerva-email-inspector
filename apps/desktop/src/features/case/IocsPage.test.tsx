@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { legitCase, phishingCase } from "@/demo";
 import { createDemoBackend } from "@/demo/backend";
 import { mockCommands } from "@/ipc/bindings";
@@ -16,19 +15,14 @@ async function setup(id = phishingCase.id) {
   await renderAt(
     `/case/${id}/iocs`,
     <QueryClientProvider client={client}>
-      <TooltipProvider>
-        <IocsPage />
-      </TooltipProvider>
+      <IocsPage />
     </QueryClientProvider>,
   );
   await screen.findByRole("heading", { name: "Findings in Links" });
 }
 
 const tab = (name: RegExp) => screen.getByRole("tab", { name });
-const open = (name: RegExp) => {
-  fireEvent.mouseDown(tab(name));
-  fireEvent.click(tab(name));
-};
+const open = (name: RegExp) => fireEvent.click(tab(name));
 
 beforeEach(() => {
   mockCommands(createDemoBackend({ storage: localStorage, analysisMs: 1 }));
@@ -133,18 +127,18 @@ test("IP addresses and images", async () => {
   expect(within(ips).getByText("mail.c0ntoso-hr.test")).toBeVisible();
   expect(within(ips).getByText("Not in SPF")).toBeVisible();
   open(/Images/);
-  const images = await screen.findByRole("list", { name: "Images" });
-  expect(within(images).getAllByRole("listitem")).toHaveLength(3);
+  const images = await screen.findByRole("table", { name: "Images" });
+  expect(within(images).getAllByRole("row")).toHaveLength(4);
   expect(within(images).getByText("Not loaded. Remote images stay blocked.")).toBeVisible();
   expect(document.querySelector("img")).toBeNull();
 });
 
-test("a finding opens its detail and outlines its row", async () => {
+test("a finding opens its detail and marks its row", async () => {
   await setup();
   fireEvent.click(screen.getByRole("button", { name: /A link shows one address/ }));
   expect(await screen.findByRole("heading", { name: /A link shows one address/ })).toBeVisible();
-  const outlined = document.querySelector("tr.outline-2");
-  expect(outlined).toHaveTextContent("hxxps://contoso-hr-portal[.]test/login");
+  const marked = document.querySelector("tr[data-selected]");
+  expect(marked).toHaveTextContent("hxxps://contoso-hr-portal[.]test/login");
 });
 
 test("clean case: nothing flagged", async () => {

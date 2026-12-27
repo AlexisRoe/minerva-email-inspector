@@ -15,3 +15,13 @@ export function routerLink(target: Target): (props: ComponentProps<"a">) => Reac
     <Link {...(props as object)} {...target} activeOptions={{ exact: true }} />
   );
 }
+
+/** `href` and `render` for one page of the "All headers" table. */
+export function headersPageLink(id: string, page: number) {
+  return {
+    href: `/case/${id}/headers?page=${page}`,
+    render: ({ href: _href, ...props }: ComponentProps<"a">) => (
+      <Link {...(props as object)} to="/case/$id/headers" params={{ id }} search={{ page }} />
+    ),
+  };
+}

@@ -1,7 +1,25 @@
+import { Badge } from "minerva-ui-lib/components/badge";
+import {
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
+} from "minerva-ui-lib/components/description-list";
+import { Heading } from "minerva-ui-lib/components/heading";
+import { Text } from "minerva-ui-lib/components/text";
+import { ArrowRightIcon, MailIcon } from "minerva-ui-lib/icons";
+import {
+  WorkflowStep,
+  WorkflowStepContent,
+  WorkflowStepHeader,
+  WorkflowSteps,
+  WorkflowStepTitle,
+} from "minerva-ui-lib/minerva/workflow-steps";
+import { UntrustedText } from "minerva-ui-lib/security";
+import { ToneBadge } from "@/components/ToneBadge";
 import { strings } from "@/lib/strings";
-import { cn } from "@/lib/utils";
+import { HeaderValues } from "./HeaderValues";
 import type { AuthCheck, HeaderField, Hop } from "./headers-model";
-import { TONE_DOT, TONE_SOFT, TONE_TEXT } from "./tone";
 
 const t = strings.headers;
 
@@ -12,103 +30,87 @@ type RoutePanelProps = {
   authHeaders: readonly HeaderField[];
 };
 
-/** Received hops as a timeline, then SPF/DKIM/DMARC/ARC and the servers' own reports. */
+/** SPF/DKIM/DMARC/ARC with the servers' own reports, then the Received hops in order. */
 export function RoutePanel({ hops, auth, checkedAt, authHeaders }: RoutePanelProps) {
   return (
-    <div className="flex flex-col gap-4">
-      <section aria-labelledby="hops-title" className="rounded-xl border bg-card p-6">
-        <h3 id="hops-title" className="font-semibold text-lg">
-          {t.hops}
-        </h3>
-        <p className="text-muted-foreground text-sm">{t.hopsHint}</p>
-        {hops.length === 0 ? (
-          <p className="mt-4 text-muted-foreground">{t.noHops}</p>
-        ) : (
-          <ol className="mt-4 border-l-2 pl-6">
-            {hops.map((h) => (
-              <li key={h.step} className="relative pb-5 last:pb-0">
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "-left-[1.95rem] absolute top-1 size-3 rounded-full ring-4 ring-card",
-                    h.step === 1 ? "bg-foreground" : "bg-muted-foreground",
-                  )}
-                />
-                <p className="font-medium">
-                  {t.hop(h.step)}
-                  {h.step === 1 ? (
-                    <span className="ml-2 text-muted-foreground text-sm">{t.origin}</span>
-                  ) : null}
-                  {h.delay ? (
-                    <span className="ml-2 text-muted-foreground text-sm tabular-nums">
-                      {t.delay(h.delay)}
-                    </span>
-                  ) : null}
-                </p>
-                <dl className="mt-1 grid grid-cols-[4rem_1fr] gap-x-3 text-sm">
-                  {(
-                    [
-                      [t.hopFrom, h.from],
-                      [t.hopBy, h.by],
-                      [t.hopWith, h.with],
-                    ] as const
-                  ).map(([label, value]) =>
-                    value ? (
-                      <div key={label} className="contents">
-                        <dt className="text-muted-foreground">{label}</dt>
-                        <dd className="wrap-anywhere font-mono">{value}</dd>
-                      </div>
-                    ) : null,
-                  )}
-                </dl>
-                {h.date ? <p className="text-muted-foreground text-sm">{h.date}</p> : null}
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
-      <section aria-labelledby="auth-title" className="rounded-xl border bg-card p-6">
-        <h3 id="auth-title" className="font-semibold text-lg">
+    <div className="flex flex-col gap-8">
+      <section aria-labelledby="auth-title" className="flex flex-col gap-4">
+        <Heading level={3} size="lead" id="auth-title">
           {t.auth}
-        </h3>
+        </Heading>
         {auth === null ? (
-          <p className="mt-2 text-muted-foreground">{t.authNotChecked}</p>
+          <Text>{t.authNotChecked}</Text>
         ) : (
           <>
-            {checkedAt ? (
-              <p className="text-muted-foreground text-sm">{t.authChecked(checkedAt)}</p>
-            ) : null}
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {checkedAt ? <Text size="label">{t.authChecked(checkedAt)}</Text> : null}
+            <DescriptionList>
               {auth.map((c) => (
-                <li key={c.key} className={cn("rounded-lg p-4", TONE_SOFT[c.tone])}>
-                  <p className="font-semibold">{c.label}</p>
-                  <p className={cn("flex items-center gap-2 text-sm", TONE_TEXT[c.tone])}>
-                    <span
-                      aria-hidden="true"
-                      className={cn("size-2 rounded-full", TONE_DOT[c.tone])}
-                    />
-                    {t.authStatus[c.status]}
-                  </p>
-                </li>
+                <DescriptionItem key={c.key}>
+                  <DescriptionTerm>{c.label}</DescriptionTerm>
+                  <DescriptionDetails>
+                    <ToneBadge tone={c.tone}>{t.authStatus[c.status]}</ToneBadge>
+                  </DescriptionDetails>
+                </DescriptionItem>
               ))}
-            </ul>
+            </DescriptionList>
           </>
         )}
         {authHeaders.length > 0 ? (
           <>
-            <h4 className="mt-6 font-medium text-sm">{t.authReported}</h4>
-            <dl className="mt-2 divide-y border-y text-sm">
-              {authHeaders.map((h, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: headers keep their message order
-                <div key={i} className="grid gap-1 py-2 sm:grid-cols-[14rem_1fr] sm:gap-3">
-                  <dt className="wrap-anywhere font-mono text-muted-foreground">{h.name}</dt>
-                  <dd className="wrap-anywhere font-mono">{h.value}</dd>
-                </div>
-              ))}
-            </dl>
+            <Heading level={4} size="lead">
+              {t.authReported}
+            </Heading>
+            <HeaderValues headers={authHeaders} />
           </>
         ) : null}
       </section>
+      <section aria-labelledby="hops-title" className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2">
+          <Heading level={3} size="lead" id="hops-title">
+            {t.hops}
+          </Heading>
+          <Text size="label">{hops.length === 0 ? t.noHops : t.hopsHint}</Text>
+        </div>
+        {hops.length === 0 ? null : (
+          <WorkflowSteps>
+            {hops.map((h) => (
+              <HopStep key={h.step} hop={h} />
+            ))}
+          </WorkflowSteps>
+        )}
+      </section>
     </div>
+  );
+}
+
+function HopStep({ hop: h }: { hop: Hop }) {
+  const rows = [
+    [t.hopFrom, h.from],
+    [t.hopBy, h.by],
+    [t.hopWith, h.with],
+    [t.hopDate, h.date],
+  ] as const;
+  return (
+    <WorkflowStep>
+      <WorkflowStepHeader icon={h.step === 1 ? <MailIcon /> : <ArrowRightIcon />}>
+        <WorkflowStepTitle render={(props) => <h4 {...props} />}>{t.hop(h.step)}</WorkflowStepTitle>
+        {h.step === 1 ? <Badge variant="outline">{t.origin}</Badge> : null}
+        {h.delay ? <Text size="data">{t.delay(h.delay)}</Text> : null}
+      </WorkflowStepHeader>
+      <WorkflowStepContent>
+        <DescriptionList>
+          {rows.map(([label, value]) =>
+            value ? (
+              <DescriptionItem key={label}>
+                <DescriptionTerm>{label}</DescriptionTerm>
+                <DescriptionDetails>
+                  <UntrustedText text={value} />
+                </DescriptionDetails>
+              </DescriptionItem>
+            ) : null,
+          )}
+        </DescriptionList>
+      </WorkflowStepContent>
+    </WorkflowStep>
   );
 }

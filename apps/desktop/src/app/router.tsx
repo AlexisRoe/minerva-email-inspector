@@ -44,6 +44,8 @@ const bodyRoute = createRoute({
 const headersRoute = createRoute({
   getParentRoute: () => caseRoute,
   path: "headers",
+  // Page of the "All headers" table; the hook also checks it against the number of pages.
+  validateSearch: z.object({ page: z.number().int().min(1).optional().catch(undefined) }),
   component: HeadersPage,
 });
 const attachmentsRoute = createRoute({

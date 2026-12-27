@@ -11,6 +11,8 @@ import {
   type ExportFormat,
   events,
   type HexRequest,
+  type HexRow,
+  type HexTarget,
   type Label,
   type MessageId,
   type NoteId,
@@ -315,6 +317,31 @@ export function useExportReport() {
 
 const HEX_ROWS_PER_CALL = HEX_PAGE_ROWS;
 
+const ROW_BYTES = 16;
+
+function bytesOf(rows: readonly HexRow[]): number[] {
+  return rows.flatMap((r) =>
+    r.hex
+      .split(" ")
+      .filter((pair) => pair !== "")
+      .map((pair) => Number.parseInt(pair, 16)),
+  );
+}
+
+/** `length` bytes from `offset` on, fewer at the end; read through the hex window command. */
+export async function fetchBytes(
+  id: MessageId,
+  source: HexTarget,
+  offset: number,
+  length: number,
+): Promise<Uint8Array> {
+  const first_row = Math.floor(offset / ROW_BYTES);
+  const rows = Math.ceil((offset + length) / ROW_BYTES) - first_row;
+  const win = await unwrap(commands.getHex({ id, source, first_row, rows }));
+  const start = offset - first_row * ROW_BYTES;
+  return Uint8Array.from(bytesOf(win.rows).slice(start, start + length));
+}
+
 /** Reads the raw message through the hex window command; the UI never gets a file path. */
 export async function fetchRawEml(id: MessageId): Promise<Uint8Array> {
   const out: number[] = [];
@@ -330,9 +357,7 @@ export async function fetchRawEml(id: MessageId): Promise<Uint8Array> {
     );
     total = win.total_size;
     if (win.rows.length === 0) break;
-    for (const r of win.rows) {
-      for (const pair of r.hex.split(" ")) if (pair !== "") out.push(Number.parseInt(pair, 16));
-    }
+    for (const byte of bytesOf(win.rows)) out.push(byte);
   }
   return Uint8Array.from(out.slice(0, total === Number.POSITIVE_INFINITY ? 0 : total));
 }

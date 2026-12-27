@@ -1,10 +1,11 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
+import { FindingList } from "@/components/custom/FindingList";
+import { renderUi } from "@/test-utils";
 import { DetectedPanel } from "./DetectedPanel";
-import { HeaderFindings } from "./HeaderFindings";
 
 test("nothing detected and nothing left to track", () => {
-  render(
+  renderUi(
     <DetectedPanel
       detected={{ cards: [], notFound: [], scanner: { present: false, verdict: null } }}
     />,
@@ -14,7 +15,7 @@ test("nothing detected and nothing left to track", () => {
 });
 
 test("a card without chips shows only its headers button", () => {
-  render(
+  renderUi(
     <DetectedPanel
       detected={{
         cards: [
@@ -33,14 +34,16 @@ test("a card without chips shows only its headers button", () => {
       }}
     />,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Show 1 header" }));
+  fireEvent.click(screen.getByRole("button", { name: "1 header" }));
   expect(screen.getByText("X-A")).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "Hide 1 header" }));
+  fireEvent.click(screen.getByRole("button", { name: "1 header" }));
   expect(screen.queryByText("X-A")).toBeNull();
 });
 
-test("no header findings", () => {
-  render(<HeaderFindings findings={[]} onSelect={() => undefined} />);
-  expect(screen.getByText("No findings point at headers")).toBeInTheDocument();
-  expect(screen.queryByRole("button")).toBeNull();
+test("no findings: the words only, no list", () => {
+  renderUi(
+    <FindingList title="F" description="None here" findings={[]} onSelect={() => undefined} />,
+  );
+  expect(screen.getByText("None here")).toBeInTheDocument();
+  expect(screen.queryByRole("list")).toBeNull();
 });

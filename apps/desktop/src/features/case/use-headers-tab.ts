@@ -1,8 +1,8 @@
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { useHeaders, useReport, useSafeBody } from "@/ipc/queries";
 import { formatDateTime } from "@/lib/format";
 import { type BodyFinding, buildBodyModel } from "./body-model";
-import { copyDefanged } from "./copy-defanged";
 import {
   authChecks,
   authHeaders,
@@ -10,8 +10,10 @@ import {
   detect,
   filterRows,
   groupChips,
+  HEADERS_PER_PAGE,
   type HeaderField,
   lookFor,
+  pageNumber,
   parsePatterns,
   routeHops,
   SORT_KEYS,
@@ -24,6 +26,8 @@ const VIEWS: readonly string[] = ["detected", "route", "all"];
 
 /** Everything the Headers tab shows and does for one case. */
 export function useHeadersTab(id: string) {
+  const navigate = useNavigate();
+  const query = useSearch({ strict: false });
   const report = useReport(id);
   const headers = useHeaders(id);
   const safeBody = useSafeBody(id);
@@ -59,6 +63,21 @@ export function useHeadersTab(id: string) {
   const detected = detect(rows);
   const table = tableRows(rows, findings);
   const doc = stored.report.document;
+  const matching = filterRows(table, { search, selected, customs, flaggedOnly, sort });
+  const pages = Math.max(1, Math.ceil(matching.length / HEADERS_PER_PAGE));
+  const page = pageNumber(query.page, pages);
+
+  const goToPage = (n: number) =>
+    void navigate({
+      to: "/case/$id/headers",
+      params: { id },
+      search: n === 1 ? {} : { page: n },
+      replace: true,
+    });
+  /** Another filter or order is another list: start at its first page. */
+  const restart = () => {
+    if (query.page !== undefined) goToPage(1);
+  };
 
   return {
     ready: true as const,
@@ -78,32 +97,51 @@ export function useHeadersTab(id: string) {
     selectedFinding,
     select: (f: BodyFinding) => setSelectedN(f.n),
     clearSelection: () => setSelectedN(null),
-    copy: copyDefanged,
     /** "Open in Headers" from the detail card: show the finding's rows in the table. */
     showInTable: () => {
       setSearch("");
       setSelected([]);
       setFlaggedOnly(false);
+      setSort("order");
       setView("all");
+      // Without filters and in message order, the index of a header is also its place.
+      const at = selectedFinding?.headerIndexes[0] ?? 0;
+      goToPage(Math.floor(at / HEADERS_PER_PAGE) + 1);
     },
     focused: selectedFinding?.headerIndexes ?? [],
     table: {
-      rows: filterRows(table, { search, selected, customs, flaggedOnly, sort }),
+      rows: matching.slice((page - 1) * HEADERS_PER_PAGE, page * HEADERS_PER_PAGE),
+      matching: matching.length,
+      page,
+      pages,
       total: table.length,
       groups: groupChips(rows),
       customs,
       search,
-      setSearch,
+      setSearch: (v: string) => {
+        setSearch(v);
+        restart();
+      },
       selected,
-      toggle: (key: string) =>
-        setSelected((s) => (s.includes(key) ? s.filter((k) => k !== key) : [...s, key])),
-      clearSelection: () => setSelected([]),
+      toggle: (key: string) => {
+        setSelected((s) => (s.includes(key) ? s.filter((k) => k !== key) : [...s, key]));
+        restart();
+      },
+      clearSelection: () => {
+        setSelected([]);
+        restart();
+      },
       flaggedOnly,
-      setFlaggedOnly,
+      setFlaggedOnly: (v: boolean) => {
+        setFlaggedOnly(v);
+        restart();
+      },
       sort,
       setSort: (v: string) => {
         const key = SORT_KEYS.find((k) => k === v);
-        if (key) setSort(key);
+        if (!key) return;
+        setSort(key);
+        restart();
       },
       /** Adds a custom filter and selects it; false when the input is not a valid pattern list. */
       addCustom: (input: string): boolean => {
@@ -114,11 +152,13 @@ export function useHeadersTab(id: string) {
           setCustoms((cs) => [...cs, { id, label: patterns.join(", "), patterns }]);
         }
         setSelected((s) => (s.includes(id) ? s : [...s, id]));
+        restart();
         return true;
       },
       removeCustom: (cid: string) => {
         setCustoms((cs) => cs.filter((c) => c.id !== cid));
         setSelected((s) => s.filter((k) => k !== cid));
+        restart();
       },
     },
   };
