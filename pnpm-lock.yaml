@@ -38,9 +38,15 @@ importers:
       dompurify:
         specifier: 3.5.0
         version: 3.5.0
+      i18next:
+        specifier: 27.2.15
+        version: 27.2.15(typescript@7.0.2)
       lucide-react:
         specifier: 1.86.0
         version: 1.86.0(@types/react@19.3.3)(react@19.3.1)
+      minerva-ui-lib:
+        specifier: 1.0.0
+        version: 1.0.0(@date-fns/tz@1.5.0)(@tailwindcss/vite@4.3.5(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)))(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(@types/react@19.3.3)(@vitejs/plugin-react@6.3.0(@rolldown/plugin-babel@0.3.2(@babel/core@8.1.4)(@babel/runtime@7.29.16)(rolldown@1.3.4)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)))(babel-plugin-react-compiler@1.0.0)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)))(date-fns@4.4.0)(i18next@27.2.15(typescript@7.0.2))(react-dom@19.3.1(react@19.3.1))(react-i18next@18.0.4(@types/react@19.3.3)(i18next@27.2.15(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2))(react@19.3.1)(tailwindcss@4.3.5)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2)(zustand@5.1.0(@types/react@19.3.3)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)))
       radix-ui:
         specifier: 1.8.1
         version: 1.8.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -53,6 +59,9 @@ importers:
       react-hook-form:
         specifier: 7.92.0
         version: 7.92.0(@types/react@19.3.3)(react@19.3.1)
+      react-i18next:
+        specifier: 18.0.4
+        version: 18.0.4(@types/react@19.3.3)(i18next@27.2.15(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)
       sonner:
         specifier: 2.0.8
         version: 2.0.8(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -214,6 +223,32 @@ packages:
     resolution: {integrity: sha512-eBREGwDHRPHtdsg44t071GE2KRDEuJrf0J2uT5/qvJPB2+pfPZOKlx93dMZOFkE7QW5G0JWoczySD7a01Jf0iw==}
     engines: {node: ^22.18.0 || >=24.11.0}
 
+  '@base-ui/react@1.10.0':
+    resolution: {integrity: sha512-2Q9d8oJc8kLosXENpQrEknEKWq21CRn/Ow9IPR1JeCWryZAse3mnfzLnKIhH4qbePSenfFP8rUuSG8lhCknBBg==}
+    peerDependencies:
+      '@date-fns/tz': ^1.2.0
+      '@types/react': ^17 || ^18 || ^19
+      date-fns: ^4.0.0
+      react: ^17 || ^18 || ^19
+      react-dom: ^17 || ^18 || ^19
+    peerDependenciesMeta:
+      '@date-fns/tz':
+        optional: true
+      '@types/react':
+        optional: true
+      date-fns:
+        optional: true
+
+  '@base-ui/utils@0.6.0':
+    resolution: {integrity: sha512-zLmpsv3so/UFg9AwCFWKUHKQFwltkotaozIlfOYgSqlyIwTyaMwHijpcLZicXcuxiz5hxeeIVBA4IGjoRQ/vhQ==}
+    peerDependencies:
+      '@types/react': ^17 || ^18 || ^19
+      react: ^17 || ^18 || ^19
+      react-dom: ^17 || ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
   '@bcoe/v8-coverage@1.0.2':
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
     engines: {node: '>=18'}
@@ -286,6 +321,9 @@ packages:
     engines: {node: '>=14.21.3'}
     cpu: [x64]
     os: [win32]
+
+  '@date-fns/tz@1.5.0':
+    resolution: {integrity: sha512-lwYN/vDPeNRULcepoE/LO2Pgx+7/RV+S9ARfbc9lr2DtGkOD7pAiruHvbR1RX3Qyf6ja47EWJDMsNK5vK08DJg==}
 
   '@exodus/bytes@1.16.0':
     resolution: {integrity: sha512-IcpW84uEn3N7ETtNZMlxKhfl6Pec8rUNGOTBtWbK1FKhJxIFAptZyVrvVRVBimAJxJCgc3PxepxkdWWG4DVzfA==}
@@ -1758,6 +1796,9 @@ packages:
     resolution: {integrity: sha512-JQUCCK+/CAGbGGx618PlFZMXH81Jtj7t73CHv9dd/zVWvxgGT2zLFRjnKb+Ng46GIwcy+f7f88qd4duqllK+WQ==}
     engines: {node: ^22.14.0 || >=24.0.0}
 
+  date-fns@4.4.0:
+    resolution: {integrity: sha512-+1UMbeh68lH1SegH83CGWwpb6OHHbpSgr3+s5Eww5M4CAgswBpoWS0AjTOfEJ33HiYKz1hdj/KTFprzXHmq/6w==}
+
   decimal.js@10.6.0:
     resolution: {integrity: sha512-YpgQiITW3JXGntzdUmyUR1V812Hn8T1YVXhCu+wO3OpS4eU9l4YdD3qjyiKdV6mvV29zapkMeD390UVEf2lkUg==}
 
@@ -1842,6 +1883,18 @@ packages:
   html-encoding-sniffer@7.0.0:
     resolution: {integrity: sha512-UikN5yr7xsCDAq87Or5or0PAlD3HJJOKVzM05az588WnpDJ4Ux7a2A53Qi6gofGg2/EtvF/H4hCi/TXfCW4Y6w==}
     engines: {node: ^22.13.0 || >=24.0.0}
+
+  html-parse-stringify@4.0.1:
+    resolution: {integrity: sha512-0zHsZJrK7S3K2aucXWL6ycoYJ/iNtIcFHC/nYQgFklPtrv5LpJctIiSCroWZWeuoXvuyFdzp6KzjJQ+OT5MfFw==}
+
+  i18next@27.2.15:
+    resolution: {integrity: sha512-DugSlmNSb3gaEa7Hm+DZgAJGx8D6U35fadkAbVHTwxL6JGOPX3yS7QfkAFwxzThl2xOoVk1CSRdaLazQ7wm+Ww==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      typescript: ^5 || ^6 || ^7
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   import-meta-resolve@4.2.0:
     resolution: {integrity: sha512-Iqv2fzaTQN28s/FwZAoFq0ZSs/7hMAHJVX+w8PZl3cY19Pxk6jFFalxQoIfW2826i/fDLXv8IiEZRIT0lDuWcg==}
@@ -2041,6 +2094,15 @@ packages:
       '@types/react':
         optional: true
 
+  lucide-react@1.94.0:
+    resolution: {integrity: sha512-24k8ZpNKUwjFWDVjNwywaE6Do7tWZNidqAk2oRWxvRd8u6xVOnmrcqUHpnwAJey76Kv3HHGZb0F/doLvuunJSQ==}
+    peerDependencies:
+      '@types/react': '*'
+      react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
   lz-string@1.5.0:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
     hasBin: true
@@ -2054,6 +2116,45 @@ packages:
   min-indent@1.0.1:
     resolution: {integrity: sha512-I9jwMn07Sy/IwOj3zVkVik2JTvgpaykDZEigL6Rx6N9LbMywwUSMtxET+7lVoDLLd3O3IXwJwvuuns8UB/HeAg==}
     engines: {node: '>=4'}
+
+  minerva-ui-lib@1.0.0:
+    resolution: {integrity: sha512-YfQKedq0jvPoUZKhQDITUGMXqV63numtvXaIQOWBiRu/EtQZACDlKQZuTzHl47qKsk/yti0q+UFdrufHz+tuvg==}
+    engines: {node: '>=26.0.0'}
+    hasBin: true
+    peerDependencies:
+      '@tailwindcss/vite': ^4.3.0
+      '@tanstack/react-query': ^5.100.0
+      '@vitejs/plugin-react': ^6.0.0
+      '@vitest/browser-playwright': ^5.1.0
+      i18next: ^27.0.1
+      react: ^19.2.7
+      react-dom: ^19.2.7
+      react-i18next: ^18.0.0
+      react-router: ^8.5.0
+      sharp: ^0.35.0
+      tailwindcss: ^4.3.0
+      vite: ^8.4.0
+      vitest: ^5.1.0
+      zustand: ^5.0.0
+    peerDependenciesMeta:
+      '@tailwindcss/vite':
+        optional: true
+      '@tanstack/react-query':
+        optional: true
+      '@vitejs/plugin-react':
+        optional: true
+      '@vitest/browser-playwright':
+        optional: true
+      react-router:
+        optional: true
+      sharp:
+        optional: true
+      tailwindcss:
+        optional: true
+      vite:
+        optional: true
+      vitest:
+        optional: true
 
   nanoid@3.3.20:
     resolution: {integrity: sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==}
@@ -2122,6 +2223,16 @@ packages:
       '@types/react-dom':
         optional: true
 
+  react-day-picker@10.0.3:
+    resolution: {integrity: sha512-FIKiz+fa1xZfxaPV16vTuVwFMjGh+XCNcRNVht7wIyXjHUc+9ITlWAB5AqfuTMbAo0RKsl/9Vp0coWPJjVxBAA==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      '@types/react': '>=16.8.0'
+      react: '>=16.8.0'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
   react-dom@19.3.1:
     resolution: {integrity: sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==}
     peerDependencies:
@@ -2135,6 +2246,20 @@ packages:
       react: ^16.8.0 || ^17 || ^18 || ^19
     peerDependenciesMeta:
       '@types/react':
+        optional: true
+
+  react-i18next@18.0.4:
+    resolution: {integrity: sha512-RxdUjIJJXFtPy1V431Nq3C8kyZ00X19QUDMrKio8BvsvzNS+D6AyIe2RdY3QVABf9r56yacqz5rTZq9uxW+dXw==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      '@types/react': '*'
+      i18next: '>= 27.0.1'
+      react: '>= 18.0.0'
+      typescript: ^5 || ^6 || ^7
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      typescript:
         optional: true
 
   react-is@17.0.2:
@@ -2177,6 +2302,9 @@ packages:
   redent@3.0.0:
     resolution: {integrity: sha512-6tDA8g98We0zd0GvVeMT9arEOnTw9qM03L9cJXaCjrip1OO764RDBLBfrB4cwzNGDj5OA5ioymC9GkizgWJDUg==}
     engines: {node: '>=8'}
+
+  reselect@5.4.0:
+    resolution: {integrity: sha512-ctMQkknXkJENJBshtyFPQ649/icfW2AwdPI5yKPUaRXeCgjm0a+TSfVv+KCin5BrvMp6j58VCnfU4gDXiFEQEQ==}
 
   rolldown@1.3.4:
     resolution: {integrity: sha512-p2rq4bfBmF0M6yaR8+A89fbkBQynZI2fxUW4G07eq9kpctAkpo7q5BZ4X4Mo4XZ7HHROu33cX9PeopUFN6u+2Q==}
@@ -2555,6 +2683,31 @@ snapshots:
       '@babel/helper-string-parser': 8.1.3
       '@babel/helper-validator-identifier': 8.0.6
 
+  '@base-ui/react@1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@babel/runtime': 7.29.16
+      '@base-ui/utils': 0.6.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@floating-ui/react-dom': 2.1.9(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@floating-ui/utils': 0.2.12
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      use-sync-external-store: 1.7.0(react@19.3.1)
+    optionalDependencies:
+      '@date-fns/tz': 1.5.0
+      '@types/react': 19.3.3
+      date-fns: 4.4.0
+
+  '@base-ui/utils@0.6.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@babel/runtime': 7.29.16
+      '@floating-ui/utils': 0.2.12
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      reselect: 5.4.0
+      use-sync-external-store: 1.7.0(react@19.3.1)
+    optionalDependencies:
+      '@types/react': 19.3.3
+
   '@bcoe/v8-coverage@1.0.2': {}
 
   '@biomejs/biome@2.6.10':
@@ -2599,6 +2752,8 @@ snapshots:
 
   '@biomejs/cli-win32-x64@2.6.10':
     optional: true
+
+  '@date-fns/tz@1.5.0': {}
 
   '@exodus/bytes@1.16.0': {}
 
@@ -3870,6 +4025,8 @@ snapshots:
     transitivePeerDependencies:
       - '@noble/hashes'
 
+  date-fns@4.4.0: {}
+
   decimal.js@10.6.0: {}
 
   dequal@2.0.3: {}
@@ -3927,6 +4084,12 @@ snapshots:
       '@exodus/bytes': 1.16.0
     transitivePeerDependencies:
       - '@noble/hashes'
+
+  html-parse-stringify@4.0.1: {}
+
+  i18next@27.2.15(typescript@7.0.2):
+    optionalDependencies:
+      typescript: 7.0.2
 
   import-meta-resolve@4.2.0: {}
 
@@ -4082,6 +4245,12 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.3
 
+  lucide-react@1.94.0(@types/react@19.3.3)(react@19.3.1):
+    dependencies:
+      react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.3
+
   lz-string@1.5.0: {}
 
   magic-string@1.4.5:
@@ -4095,6 +4264,31 @@ snapshots:
       source-map-js: 1.3.0
 
   min-indent@1.0.1: {}
+
+  minerva-ui-lib@1.0.0(@date-fns/tz@1.5.0)(@tailwindcss/vite@4.3.5(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)))(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(@types/react@19.3.3)(@vitejs/plugin-react@6.3.0(@rolldown/plugin-babel@0.3.2(@babel/core@8.1.4)(@babel/runtime@7.29.16)(rolldown@1.3.4)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)))(babel-plugin-react-compiler@1.0.0)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)))(date-fns@4.4.0)(i18next@27.2.15(typescript@7.0.2))(react-dom@19.3.1(react@19.3.1))(react-i18next@18.0.4(@types/react@19.3.3)(i18next@27.2.15(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2))(react@19.3.1)(tailwindcss@4.3.5)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0))(vitest@5.1.2)(zustand@5.1.0(@types/react@19.3.3)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))):
+    dependencies:
+      '@base-ui/react': 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      class-variance-authority: 0.7.1
+      clsx: 2.1.1
+      i18next: 27.2.15(typescript@7.0.2)
+      lucide-react: 1.94.0(@types/react@19.3.3)(react@19.3.1)
+      react: 19.3.1
+      react-day-picker: 10.0.3(@types/react@19.3.3)(react@19.3.1)
+      react-dom: 19.3.1(react@19.3.1)
+      react-i18next: 18.0.4(@types/react@19.3.3)(i18next@27.2.15(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)
+      tailwind-merge: 3.7.3
+      zustand: 5.1.0(@types/react@19.3.3)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+    optionalDependencies:
+      '@tailwindcss/vite': 4.3.5(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0))
+      '@tanstack/react-query': 5.108.4(@types/react@19.3.3)(react@19.3.1)
+      '@vitejs/plugin-react': 6.3.0(@rolldown/plugin-babel@0.3.2(@babel/core@8.1.4)(@babel/runtime@7.29.16)(rolldown@1.3.4)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)))(babel-plugin-react-compiler@1.0.0)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0))
+      tailwindcss: 4.3.5
+      vite: 8.4.0(@types/node@26.6.11)(jiti@2.7.0)
+      vitest: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0))
+    transitivePeerDependencies:
+      - '@date-fns/tz'
+      - '@types/react'
+      - date-fns
 
   nanoid@3.3.20: {}
 
@@ -4200,6 +4394,14 @@ snapshots:
       '@types/react': 19.3.3
       '@types/react-dom': 19.3.0(@types/react@19.3.3)
 
+  react-day-picker@10.0.3(@types/react@19.3.3)(react@19.3.1):
+    dependencies:
+      '@date-fns/tz': 1.5.0
+      date-fns: 4.4.0
+      react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.3
+
   react-dom@19.3.1(react@19.3.1):
     dependencies:
       react: 19.3.1
@@ -4210,6 +4412,15 @@ snapshots:
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.3
+
+  react-i18next@18.0.4(@types/react@19.3.3)(i18next@27.2.15(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2):
+    dependencies:
+      html-parse-stringify: 4.0.1
+      i18next: 27.2.15(typescript@7.0.2)
+      react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.3
+      typescript: 7.0.2
 
   react-is@17.0.2: {}
 
@@ -4246,6 +4457,8 @@ snapshots:
     dependencies:
       indent-string: 4.0.0
       strip-indent: 3.0.0
+
+  reselect@5.4.0: {}
 
   rolldown@1.3.4:
     dependencies:

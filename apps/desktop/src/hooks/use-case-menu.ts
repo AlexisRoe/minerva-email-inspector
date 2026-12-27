@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
+import { toast } from "minerva-ui-lib/components/toast";
+import { useDownload } from "minerva-ui-lib/hooks/use-download";
 import { useState } from "react";
-import { toast } from "sonner";
 import {
   fetchRawEml,
   useDeleteMessages,
@@ -21,18 +22,10 @@ function headerValue(rows: readonly { name: string; value: string }[], name: str
   return rows.find((r) => r.name.toLowerCase() === name)?.value ?? "";
 }
 
-function save(bytes: Uint8Array, name: string) {
-  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "message/rfc822" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
 /** Everything the case menu shows and does for one case. */
 export function useCaseMenu(id: string) {
   const navigate = useNavigate();
+  const download = useDownload();
   const report = useReport(id);
   const headers = useHeaders(id);
   const messages = useMessages();
@@ -45,9 +38,9 @@ export function useCaseMenu(id: string) {
   const run = async (work: () => Promise<unknown>, ok: string) => {
     try {
       await work();
-      toast.success(ok);
+      toast.add({ title: ok });
     } catch {
-      toast.error(t.actionFailed);
+      toast.add({ title: t.actionFailed, priority: "high" });
     }
   };
 
@@ -83,20 +76,23 @@ export function useCaseMenu(id: string) {
       if (!doc) return;
       const text = defangedIocText(doc.ioc);
       if (text === "") {
-        toast.info(t.nothingToCopy);
+        toast.add({ title: t.nothingToCopy });
         return;
       }
       await run(() => navigator.clipboard.writeText(text), t.copied);
     },
     downloadOriginal: () =>
-      run(async () => save(await fetchRawEml(id), `${id.slice(0, 8)}.eml`), t.downloaded),
+      run(async () => {
+        const bytes = await fetchRawEml(id);
+        download(bytes as BlobPart, `${id.slice(0, 8)}.eml`, "message/rfc822");
+      }, t.downloaded),
     runAgain: () => run(() => reanalyse.mutateAsync(id), t.reanalysing),
     openAnother: async () => {
       try {
         const [first] = await importMessages.mutateAsync();
         if (first) await navigate({ to: "/case/$id/body", params: { id: first } });
       } catch {
-        toast.error(t.actionFailed);
+        toast.add({ title: t.actionFailed, priority: "high" });
       }
     },
     deleteCase: async () => {
@@ -105,7 +101,7 @@ export function useCaseMenu(id: string) {
         setConfirmingDelete(false);
         await navigate({ to: "/" });
       } catch {
-        toast.error(t.actionFailed);
+        toast.add({ title: t.actionFailed, priority: "high" });
       }
     },
   };

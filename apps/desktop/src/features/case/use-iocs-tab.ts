@@ -1,5 +1,5 @@
+import { toast } from "minerva-ui-lib/components/toast";
 import { useState } from "react";
-import { toast } from "sonner";
 import { CommandError, useCheckUrl, useHeaders, useReport, useSafeBody } from "@/ipc/queries";
 import { defangedIocText } from "@/lib/defang";
 import { strings } from "@/lib/strings";
@@ -73,7 +73,10 @@ export function useIocsTab(id: string) {
     flaggedOnly ? list.filter(isFlagged) : list;
 
   const runCheck = (index: number) =>
-    checkUrl.mutate({ id, linkIndex: index }, { onError: (e) => toast.error(checkError(e)) });
+    checkUrl.mutate(
+      { id, linkIndex: index },
+      { onError: (e) => toast.add({ title: checkError(e), priority: "high" }) },
+    );
 
   return {
     ready: true as const,

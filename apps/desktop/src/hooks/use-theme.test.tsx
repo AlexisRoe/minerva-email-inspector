@@ -1,33 +1,37 @@
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { mockMatchMedia } from "@/test-utils";
-import { useTheme } from "./use-theme";
+import { useTheme, useThemeGround } from "./use-theme";
 import { useThemeStore } from "./use-theme-store";
 
-const isDark = () => document.documentElement.classList.contains("dark");
+const ground = () => document.documentElement.dataset.ground;
+const setup = () =>
+  renderHook(() => {
+    useThemeGround();
+    return useTheme();
+  });
 
 beforeEach(() => {
   localStorage.clear();
   useThemeStore.setState({ theme: "system" });
 });
-afterEach(() => document.documentElement.classList.remove("dark"));
 
 test("system follows the OS setting, also when it changes", () => {
   const os = mockMatchMedia(true);
-  renderHook(() => useTheme());
-  expect(isDark()).toBe(true);
+  setup();
+  expect(ground()).toBe("dark");
   act(() => os.setDark(false));
-  expect(isDark()).toBe(false);
+  expect(ground()).toBe("light");
 });
 
 test("explicit choice wins over the OS and is persisted", () => {
   mockMatchMedia(true);
-  const { result } = renderHook(() => useTheme());
+  const { result } = setup();
   act(() => result.current.setTheme("light"));
-  expect(isDark()).toBe(false);
-  expect(localStorage.getItem("ea-theme")).toBe("light");
+  expect(ground()).toBe("light");
+  expect(localStorage.getItem("ei.theme")).toContain('"theme":"light"');
   act(() => result.current.setTheme("dark"));
-  expect(isDark()).toBe(true);
+  expect(ground()).toBe("dark");
   expect(result.current.theme).toBe("dark");
 });
 
@@ -36,20 +40,24 @@ test("still applies the choice when storage is unavailable", () => {
   const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
     throw new Error("denied");
   });
-  const { result } = renderHook(() => useTheme());
+  const { result } = setup();
   act(() => result.current.setTheme("dark"));
-  expect(isDark()).toBe(true);
+  expect(ground()).toBe("dark");
   spy.mockRestore();
 });
 
-test("falls back to system for a stored garbage value or unreadable storage", async () => {
+test.each([
+  ["a garbage value", '{"state":{"theme":"neon"},"version":0}'],
+  ["no theme", '{"state":{},"version":0}'],
+  ["no JSON", "neon"],
+])("falls back to system for %s", async (_, stored) => {
   vi.resetModules();
-  localStorage.setItem("ea-theme", "neon");
+  localStorage.setItem("ei.theme", stored);
   expect((await import("./use-theme-store")).useThemeStore.getState().theme).toBe("system");
+});
+
+test("reads a stored choice", async () => {
   vi.resetModules();
-  const spy = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-    throw new Error("denied");
-  });
-  expect((await import("./use-theme-store")).useThemeStore.getState().theme).toBe("system");
-  spy.mockRestore();
+  localStorage.setItem("ei.theme", '{"state":{"theme":"dark"},"version":0}');
+  expect((await import("./use-theme-store")).useThemeStore.getState().theme).toBe("dark");
 });

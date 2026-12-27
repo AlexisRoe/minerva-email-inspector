@@ -1,4 +1,4 @@
-import { toast } from "sonner";
+import { toast } from "minerva-ui-lib/components/toast";
 import { strings } from "@/lib/strings";
 
 /** Copies a defanged indicator (or other plain text) and confirms with a toast. */
@@ -8,8 +8,8 @@ export async function copyDefanged(
 ): Promise<void> {
   try {
     await navigator.clipboard.writeText(text);
-    toast.success(copied);
+    toast.add({ title: copied });
   } catch {
-    toast.error(strings.body.copyFailed);
+    toast.add({ title: strings.body.copyFailed, priority: "high" });
   }
 }

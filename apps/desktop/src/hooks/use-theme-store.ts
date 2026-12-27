@@ -1,41 +1,17 @@
-import { create } from "zustand";
+import { createAppStore } from "minerva-ui-lib/store";
 import { isTheme, type Theme } from "@/lib/theme";
-
-const KEY = "ea-theme";
-
-function read(): Theme {
-  try {
-    const v = localStorage.getItem(KEY);
-    return isTheme(v) ? v : "system";
-  } catch {
-    return "system";
-  }
-}
-
-/** Resolves `system` through the OS setting. */
-export function resolveDark(theme: Theme): boolean {
-  return (
-    theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches)
-  );
-}
-
-/** Toggles `.dark` on <html>. */
-export function applyTheme(theme: Theme) {
-  document.documentElement.classList.toggle("dark", resolveDark(theme));
-}
 
 type ThemeState = { theme: Theme; setTheme: (theme: Theme) => void };
 
+/** Reads `theme` from stored data of unknown shape; anything else starts as `system`. */
+function validate(stored: unknown): { theme: Theme } | undefined {
+  if (typeof stored !== "object" || stored === null || !("theme" in stored)) return undefined;
+  return isTheme(stored.theme) ? { theme: stored.theme } : undefined;
+}
+
 /** Theme choice, persisted in localStorage (UI preference only, no data). */
-export const useThemeStore = create<ThemeState>((set) => ({
-  theme: read(),
-  setTheme: (theme) => {
-    try {
-      localStorage.setItem(KEY, theme);
-    } catch {
-      // Storage unavailable: the choice lasts for this session only.
-    }
-    applyTheme(theme);
-    set({ theme });
-  },
-}));
+export const useThemeStore = createAppStore<ThemeState>(
+  "ei.theme",
+  (set) => ({ theme: "system", setTheme: (theme) => set({ theme }) }),
+  { persist: { keys: ["theme"], validate } },
+);

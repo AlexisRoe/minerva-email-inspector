@@ -1,4 +1,4 @@
-import { toast } from "sonner";
+import { toast } from "minerva-ui-lib/components/toast";
 
 /** Runs `work`, toasts `ok` or `failed`. Never puts the error (or any input) into the toast. */
 export async function runAction<T>(
@@ -8,10 +8,10 @@ export async function runAction<T>(
 ): Promise<boolean> {
   try {
     const result = await work();
-    toast.success(typeof ok === "string" ? ok : ok(result));
+    toast.add({ title: typeof ok === "string" ? ok : ok(result) });
     return true;
   } catch {
-    toast.error(failed);
+    toast.add({ title: failed, priority: "high" });
     return false;
   }
 }

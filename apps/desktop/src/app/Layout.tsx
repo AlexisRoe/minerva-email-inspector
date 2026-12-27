@@ -7,7 +7,7 @@ import { TopBar } from "@/components/TopBar";
 import { useCaseTabs } from "@/hooks/use-case-tabs";
 import { useDemoMode } from "@/hooks/use-demo-mode";
 import { useMenuCase } from "@/hooks/use-menu-case";
-import { useTheme } from "@/hooks/use-theme";
+import { useThemeGround } from "@/hooks/use-theme";
 import { strings } from "@/lib/strings";
 import { AppMenuConnected } from "./AppMenuConnected";
 import { CaseMenuConnected } from "./CaseMenuConnected";
@@ -15,7 +15,7 @@ import { NotesDrawerConnected } from "./NotesDrawerConnected";
 
 export function Layout() {
   const caseTabs = useCaseTabs();
-  useTheme(); // keeps `.dark` in sync on every page
+  useThemeGround();
   const demo = useDemoMode();
   const matchRoute = useMatchRoute();
   const onSettings = matchRoute({ to: "/settings" }) !== false;

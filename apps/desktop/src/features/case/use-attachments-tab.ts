@@ -1,5 +1,5 @@
+import { toast } from "minerva-ui-lib/components/toast";
 import { useState } from "react";
-import { toast } from "sonner";
 import type { HexRow } from "@/ipc/bindings";
 import {
   CommandError,
@@ -141,14 +141,17 @@ export function useAttachmentsTab(id: string) {
         { id, attachment: c.id },
         {
           onSuccess: (saved) => {
-            if (saved) toast.success(t.saved, { description: t.savedHint(ZIP_PASSWORD) });
+            if (saved)
+              toast.add({ title: t.saved, description: t.savedHint(ZIP_PASSWORD), timeout: 0 });
           },
           onError: (e) =>
-            toast.error(
-              e instanceof CommandError && e.appError.kind === "not_implemented"
-                ? t.saveUnavailable
-                : t.saveFailed,
-            ),
+            toast.add({
+              title:
+                e instanceof CommandError && e.appError.kind === "not_implemented"
+                  ? t.saveUnavailable
+                  : t.saveFailed,
+              priority: "high",
+            }),
         },
       ),
   };
