@@ -1,29 +1,25 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { type ReactNode, useState } from "react";
-import { useForm } from "react-hook-form";
-import { FormField } from "@/components/FormField";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { Button } from "minerva-ui-lib/components/button";
+import { Field, FieldError, FieldLabel } from "minerva-ui-lib/components/field";
+import { Input } from "minerva-ui-lib/components/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "minerva-ui-lib/components/select";
+import { Text } from "minerva-ui-lib/components/text";
+import { UntrustedText } from "minerva-ui-lib/security";
+import { type ReactNode, useState } from "react";
+import { useForm } from "react-hook-form";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import type { EraseRequest, MessageOption } from "@/lib/settings";
 import { strings } from "@/lib/strings";
 import { senderSchema } from "./schemas";
 
 const t = strings.settings.erase;
+const ROW = "grid items-end gap-2.5 sm:grid-cols-[minmax(0,24rem)_auto] sm:justify-start";
 
 type EraseSectionProps = {
   messages: readonly MessageOption[];
@@ -49,118 +45,136 @@ function describe(r: EraseRequest): string {
 
 /** Right to erasure: one message, one sender, one account, or everything. Always confirmed. */
 export function EraseSection(p: EraseSectionProps) {
-  const [messageId, setMessageId] = useState("");
-  const [accountId, setAccountId] = useState("");
+  const [messageId, setMessageId] = useState<string | null>(null);
+  const [accountId, setAccountId] = useState<string | null>(null);
   const sender = useForm({ resolver: zodResolver(senderSchema), defaultValues: { address: "" } });
   const message = p.messages.find((m) => m.id === messageId);
   const account = p.accounts.find((a) => a.id === accountId);
   const senderError = sender.formState.errors.address?.message;
   return (
-    <div className="grid gap-4">
-      <Row label={t.message}>
-        <Select value={messageId} onValueChange={setMessageId}>
-          <SelectTrigger aria-label={t.message} className="h-11 w-64">
-            <SelectValue placeholder={t.messagePick} />
-          </SelectTrigger>
-          <SelectContent>
-            {p.messages.map((m) => (
-              <SelectItem key={m.id} value={m.id}>
-                {m.subject}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+    <div className="flex flex-col gap-6">
+      <div className={ROW}>
+        <Picker
+          label={t.message}
+          placeholder={t.messagePick}
+          value={message?.id ?? null}
+          items={p.messages.map((m) => ({
+            value: m.id,
+            label: <UntrustedText text={m.subject} />,
+          }))}
+          onChange={setMessageId}
+        />
         <EraseButton
           disabled={!message}
           onClick={() =>
             message && p.onRequest({ scope: "messages", id: message.id, subject: message.subject })
           }
         />
-      </Row>
+      </div>
       <form
         noValidate
+        className={ROW}
         onSubmit={sender.handleSubmit(({ address }) => {
           p.onRequest({ scope: "sender", address });
           sender.reset();
         })}
       >
-        <FormField id="erase-sender" label={t.sender} error={senderError}>
-          <div className="flex flex-wrap gap-2">
-            <Input
-              id="erase-sender"
-              type="email"
-              autoComplete="off"
-              placeholder={t.senderLabel}
-              className="h-11 w-64"
-              aria-invalid={senderError ? true : undefined}
-              {...sender.register("address")}
-            />
-            <Button type="submit" variant="outline" className="h-11 text-destructive">
-              {t.erase}
-            </Button>
-          </div>
-        </FormField>
+        <Field invalid={Boolean(senderError)}>
+          <FieldLabel>{t.sender}</FieldLabel>
+          <Input
+            type="email"
+            autoComplete="off"
+            placeholder={t.senderLabel}
+            {...sender.register("address")}
+          />
+          <FieldError match={Boolean(senderError)}>{senderError}</FieldError>
+        </Field>
+        <EraseButton submit />
       </form>
-      <Row label={t.account}>
-        <Select value={accountId} onValueChange={setAccountId} disabled={p.accounts.length === 0}>
-          <SelectTrigger aria-label={t.account} className="h-11 w-64">
-            <SelectValue placeholder={p.accounts.length === 0 ? t.noAccounts : t.accountPick} />
-          </SelectTrigger>
-          <SelectContent>
-            {p.accounts.map((a) => (
-              <SelectItem key={a.id} value={a.id}>
-                {a.address}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <div className={ROW}>
+        <Picker
+          label={t.account}
+          placeholder={p.accounts.length === 0 ? t.noAccounts : t.accountPick}
+          value={account?.id ?? null}
+          items={p.accounts.map((a) => ({ value: a.id, label: a.address }))}
+          onChange={setAccountId}
+        />
         <EraseButton
           disabled={!account}
           onClick={() =>
             account && p.onRequest({ scope: "account", id: account.id, address: account.address })
           }
         />
-      </Row>
-      <Row label={t.all} hint={t.allHint}>
+      </div>
+      <div className={ROW}>
+        <div>
+          <Text>
+            <strong>{t.all}</strong>
+          </Text>
+          <Text size="label">{t.allHint}</Text>
+        </div>
         <EraseButton onClick={() => p.onRequest({ scope: "all" })} />
-      </Row>
-      <Dialog open={p.pending !== null} onOpenChange={(open) => !open && p.onCancel()}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t.confirmTitle}</DialogTitle>
-            <DialogDescription>
-              {p.pending ? describe(p.pending) : null} {t.hint}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={p.onCancel}>
-              {strings.settings.cancel}
-            </Button>
-            <Button variant="destructive" onClick={p.onConfirm}>
-              {t.confirm}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      </div>
+      <ConfirmDialog
+        open={p.pending !== null}
+        onOpenChange={(open) => {
+          if (!open) p.onCancel();
+        }}
+        title={t.confirmTitle}
+        description={
+          <>
+            {p.pending ? <UntrustedText text={describe(p.pending)} maxLength={1200} /> : null}{" "}
+            {t.hint}
+          </>
+        }
+        keep={t.keep}
+        confirm={t.confirm}
+        onConfirm={p.onConfirm}
+      />
     </div>
   );
 }
 
-function Row(props: { label: string; hint?: string; children: ReactNode }) {
+type PickerProps = {
+  label: string;
+  placeholder: string;
+  value: string | null;
+  items: { value: string; label: ReactNode }[];
+  onChange: (value: string | null) => void;
+};
+
+function Picker(p: PickerProps) {
   return (
-    <div className="grid gap-1.5">
-      <span className="font-medium text-sm">{props.label}</span>
-      {props.hint ? <p className="text-muted-foreground text-xs">{props.hint}</p> : null}
-      <div className="flex flex-wrap gap-2">{props.children}</div>
-    </div>
+    <Field>
+      <FieldLabel nativeLabel={false} render={<div />}>
+        {p.label}
+      </FieldLabel>
+      <Select
+        items={p.items}
+        value={p.value}
+        onValueChange={(v) => p.onChange(v)}
+        disabled={p.items.length === 0}
+      >
+        <SelectTrigger>
+          <SelectValue placeholder={p.placeholder} />
+        </SelectTrigger>
+        <SelectContent>
+          {p.items.map((i) => (
+            <SelectItem key={i.value} value={i.value}>
+              {i.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </Field>
   );
 }
 
-function EraseButton(props: { disabled?: boolean; onClick: () => void }) {
+function EraseButton(props: { disabled?: boolean; submit?: boolean; onClick?: () => void }) {
   return (
     <Button
-      variant="outline"
-      className="h-11 text-destructive"
+      type={props.submit ? "submit" : "button"}
+      variant="secondary"
       disabled={props.disabled}
       onClick={props.onClick}
     >

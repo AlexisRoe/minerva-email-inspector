@@ -10,7 +10,6 @@ export type CaseMenuData = {
   date: string;
   /** Message-ID header; empty when missing. */
   messageId: string;
-  file: string;
   size: number | null;
   score: number;
   verdict: Verdict;

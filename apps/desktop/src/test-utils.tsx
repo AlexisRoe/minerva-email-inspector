@@ -7,7 +7,7 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MinervaProviders } from "minerva-ui-lib/app";
 import { createI18n } from "minerva-ui-lib/i18n";
 import type { ReactNode } from "react";
@@ -84,4 +84,12 @@ export function mockMatchMedia(dark: boolean) {
       for (const l of listeners) l();
     },
   };
+}
+
+/** Opens a library `Select` and takes one option, which has to be highlighted first. */
+export async function pickOption(select: string, option: string) {
+  fireEvent.click(screen.getByRole("combobox", { name: select }));
+  const item = await screen.findByRole("option", { name: option });
+  fireEvent.mouseMove(item);
+  fireEvent.click(item);
 }

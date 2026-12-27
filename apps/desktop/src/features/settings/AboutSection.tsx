@@ -1,3 +1,9 @@
+import {
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
+} from "minerva-ui-lib/components/description-list";
 import { strings } from "@/lib/strings";
 
 const t = strings.settings.about;
@@ -7,17 +13,19 @@ type AboutSectionProps = {
 };
 
 export function AboutSection({ info }: AboutSectionProps) {
+  const rows = [
+    [t.app, info?.app_version],
+    [t.engine, info?.engine_version],
+    [t.rules, info?.rules_version],
+  ] as const;
   return (
-    <div className="grid gap-3 text-sm">
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
-        <dt className="text-muted-foreground">{t.app}</dt>
-        <dd>{info?.app_version ?? "…"}</dd>
-        <dt className="text-muted-foreground">{t.engine}</dt>
-        <dd>{info?.engine_version ?? "…"}</dd>
-        <dt className="text-muted-foreground">{t.rules}</dt>
-        <dd>{info?.rules_version ?? "…"}</dd>
-      </dl>
-      <p className="text-muted-foreground">{t.local}</p>
-    </div>
+    <DescriptionList className="max-w-xl">
+      {rows.map(([label, value]) => (
+        <DescriptionItem key={label}>
+          <DescriptionTerm>{label}</DescriptionTerm>
+          <DescriptionDetails>{value ?? "…"}</DescriptionDetails>
+        </DescriptionItem>
+      ))}
+    </DescriptionList>
   );
 }

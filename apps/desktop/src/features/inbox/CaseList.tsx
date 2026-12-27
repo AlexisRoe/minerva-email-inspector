@@ -1,21 +1,27 @@
-import { Link } from "@tanstack/react-router";
-import { LoaderCircle } from "lucide-react";
+import { Badge } from "minerva-ui-lib/components/badge";
+import {
+  EmptyState,
+  EmptyStateDescription,
+  EmptyStateHeader,
+  EmptyStateTitle,
+} from "minerva-ui-lib/components/empty-state";
+import { Link } from "minerva-ui-lib/components/link";
+import { Spinner } from "minerva-ui-lib/components/spinner";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "minerva-ui-lib/components/table";
+import { UntrustedText } from "minerva-ui-lib/security";
+import { routerLink } from "@/components/router-link";
+import { ToneBadge } from "@/components/ToneBadge";
 import { strings } from "@/lib/strings";
-import { cn } from "@/lib/utils";
-import type { CaseRow, Tone } from "./cases";
+import type { CaseRow } from "./cases";
 
-const DOT: Record<Tone, string> = {
-  risk: "bg-risk",
-  caution: "bg-caution",
-  verified: "bg-verified",
-  neutral: "bg-muted-foreground",
-};
-const TEXT: Record<Tone, string> = {
-  risk: "text-risk",
-  caution: "text-caution",
-  verified: "text-verified",
-  neutral: "text-muted-foreground",
-};
+const t = strings.inbox;
 
 type CaseListProps = {
   rows: readonly CaseRow[];
@@ -23,54 +29,71 @@ type CaseListProps = {
   total: number;
 };
 
-/** Recent cases with verdict chip and date. Subjects are email text: JSX text only. */
+/** Recent cases with verdict, labels and date. Subjects and senders are email text. */
 export function CaseList({ rows, total }: CaseListProps) {
   if (rows.length === 0) {
     return (
-      <p className="rounded-xl border bg-card p-6 text-center text-muted-foreground">
-        {total === 0 ? strings.inbox.empty : strings.inbox.noMatch}
-      </p>
+      <EmptyState>
+        <EmptyStateHeader>
+          <EmptyStateTitle>{total === 0 ? t.empty : t.noMatch}</EmptyStateTitle>
+          <EmptyStateDescription>{total === 0 ? t.emptyHint : t.noMatchHint}</EmptyStateDescription>
+        </EmptyStateHeader>
+      </EmptyState>
     );
   }
   return (
-    <ul className="divide-y overflow-hidden rounded-xl border bg-card">
-      {rows.map((row) => (
-        <li key={row.id}>
-          <Link
-            to="/case/$id/body"
-            params={{ id: row.id }}
-            className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 hover:bg-accent focus-visible:bg-accent"
-          >
-            <span
-              aria-hidden="true"
-              className={cn("size-2.5 shrink-0 rounded-full", DOT[row.tone])}
-            />
-            <span className="min-w-0 flex-1 truncate font-medium">{row.title}</span>
-            <Status row={row} />
-            {row.labels.map((name) => (
-              <span key={name} className="rounded-full border px-2 py-0.5 text-xs">
-                {name}
-              </span>
-            ))}
-            <span className="text-muted-foreground text-sm">{row.dateText}</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <Table aria-label={t.recent}>
+      <TableHeader>
+        <TableRow>
+          <TableHead>{t.columns.verdict}</TableHead>
+          <TableHead>{t.columns.subject}</TableHead>
+          <TableHead>{t.columns.from}</TableHead>
+          <TableHead>{t.columns.date}</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map((row) => (
+          <TableRow key={row.id}>
+            <TableCell>
+              <Status row={row} />
+            </TableCell>
+            <TableCell className="min-w-48">
+              <Link
+                href={`/case/${row.id}/body`}
+                render={routerLink({ to: "/case/$id/body", params: { id: row.id } })}
+              >
+                <UntrustedText text={row.title} />
+              </Link>
+              {row.labels.length > 0 ? (
+                <span className="ml-2.5 inline-flex flex-wrap gap-1 align-middle">
+                  {row.labels.map((name) => (
+                    <Badge key={name} variant="outline">
+                      {name}
+                    </Badge>
+                  ))}
+                </span>
+              ) : null}
+            </TableCell>
+            <TableCell>
+              <UntrustedText text={row.from} />
+            </TableCell>
+            <TableCell className="whitespace-nowrap">{row.dateText}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }
 
 function Status({ row }: { row: CaseRow }) {
   if (row.status === "analysing") {
     return (
-      <span className="flex items-center gap-1 text-muted-foreground text-sm">
-        <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-        {strings.inbox.analysing}
+      <span className="flex items-center gap-2 whitespace-nowrap">
+        <Spinner aria-hidden="true" />
+        {t.analysing}
       </span>
     );
   }
-  if (row.status === "failed") {
-    return <span className="text-destructive text-sm">{strings.inbox.analysisFailed}</span>;
-  }
-  return <span className={cn("text-sm", TEXT[row.tone])}>{row.verdictLabel}</span>;
+  if (row.status === "failed") return <Badge variant="error">{t.analysisFailed}</Badge>;
+  return <ToneBadge tone={row.tone}>{row.verdictLabel}</ToneBadge>;
 }

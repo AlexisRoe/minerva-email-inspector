@@ -57,7 +57,6 @@ export function useCaseMenu(id: string) {
         to: headerValue(rows, "to"),
         date: headerValue(rows, "date"),
         messageId: headerValue(rows, "message-id"),
-        file: `${id.slice(0, 8)}.eml`,
         size: summary?.size ?? null,
         score: stored.score,
         verdict: stored.report.verdict,

@@ -16,13 +16,21 @@ const row = (over: Partial<CaseRow>): CaseRow => ({
   ...over,
 });
 
-test("renders a linked row with chip, label and date", async () => {
+test("renders a linked row with verdict, sender, label and date", async () => {
   await renderAt("/", <CaseList rows={[row({})]} total={1} />);
-  const link = await screen.findByRole("link", { name: /Payslip/ });
+  const link = await screen.findByRole("link", { name: "Payslip" });
   expect(link).toHaveAttribute("href", "/case/abc/body");
-  expect(link).toHaveTextContent("Likely phishing");
-  expect(link).toHaveTextContent("hr");
-  expect(link).toHaveTextContent("Today 14:02");
+  const cells = screen.getByRole("row", { name: /Payslip/ });
+  expect(cells).toHaveTextContent("Likely phishing");
+  expect(cells).toHaveTextContent("hr@example.invalid");
+  expect(cells).toHaveTextContent("Today 14:02");
+});
+
+test("marks characters that turn text around", async () => {
+  await renderAt("/", <CaseList rows={[row({ title: "invoice\u202Efdp.exe" })]} total={1} />);
+  const link = await screen.findByRole("link");
+  expect(link.textContent).not.toContain("\u202E");
+  expect(link.textContent).toMatch(/invoice.+fdp\.exe/);
 });
 
 test("renders hostile subject as text, not markup", async () => {

@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import type { Label, Note } from "@/lib/case-menu";
+import { pickOption, renderUi } from "@/test-utils";
 import { NotesDrawer } from "./NotesDrawer";
 
 const NOTES: Note[] = [
@@ -15,7 +16,7 @@ function setup(over: { notes?: Note[] | null; labels?: Label[] } = {}) {
     onLabels: vi.fn(),
     onUserVerdict: vi.fn(),
   };
-  render(
+  renderUi(
     <NotesDrawer
       notes={over.notes === undefined ? NOTES : over.notes}
       labels={over.labels ?? [{ name: "Urgent", color: "red" }]}
@@ -31,7 +32,7 @@ const open = (name: RegExp) => fireEvent.click(screen.getByRole("button", { name
 
 test("button shows the count and opens the drawer with rendered notes, newest first", () => {
   setup();
-  open(/Open verdict, notes and labels \(2 notes\)/);
+  open(/Verdict and notes \(2\)/);
   const dialog = screen.getByRole("dialog", { name: "Verdict, notes & labels" });
   // Direct children only: a note's own Markdown list has items too.
   const items = [...within(dialog).getByRole("list", { name: "Saved notes" }).children];
@@ -42,7 +43,7 @@ test("button shows the count and opens the drawer with rendered notes, newest fi
 
 test("add: toolbar formats, ⌘↵ adds, draft clears, preview renders", async () => {
   const fns = setup({ notes: [] });
-  open(/Open verdict, notes and labels/);
+  open(/Verdict and notes/);
   expect(screen.getByText("No notes yet.")).toBeInTheDocument();
   const box = screen.getByRole("textbox", { name: "New note" }) as HTMLTextAreaElement;
   expect(screen.getByRole("button", { name: "Add note" })).toBeDisabled();
@@ -50,9 +51,9 @@ test("add: toolbar formats, ⌘↵ adds, draft clears, preview renders", async (
   box.setSelectionRange(0, 4);
   fireEvent.click(screen.getByRole("button", { name: "Bold (⌘B)" }));
   expect(box.value).toBe("**call** HR");
-  fireEvent.mouseDown(screen.getByRole("tab", { name: "Preview" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Preview" }));
   expect(screen.getByText("call").tagName).toBe("STRONG");
-  fireEvent.mouseDown(screen.getByRole("tab", { name: "Write" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Write" }));
   const again = screen.getByRole("textbox", { name: "New note" });
   fireEvent.keyDown(again, { key: "Enter", metaKey: true });
   await waitFor(() => expect(fns.onAdd).toHaveBeenCalledWith("**call** HR"));
@@ -61,34 +62,34 @@ test("add: toolbar formats, ⌘↵ adds, draft clears, preview renders", async (
 
 test("draft is capped at 10000 characters", () => {
   setup({ notes: [] });
-  open(/Open verdict, notes and labels/);
+  open(/Verdict and notes/);
   fireEvent.change(screen.getByRole("textbox", { name: "New note" }), {
     target: { value: "x".repeat(10_050) },
   });
   expect(screen.getByText("10000 / 10000")).toBeInTheDocument();
 });
 
-test("delete asks once, cancel keeps the note", () => {
+test("delete asks once, keeping keeps the note", async () => {
   const fns = setup();
-  open(/Open verdict, notes and labels/);
+  open(/Verdict and notes/);
   const [first] = screen.getAllByRole("button", { name: "Delete note" });
   if (!first) throw new Error("no delete button");
   fireEvent.click(first);
-  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Keep note" }));
   expect(fns.onDelete).not.toHaveBeenCalled();
   fireEvent.click(screen.getAllByRole("button", { name: "Delete note" })[0] as HTMLElement);
-  fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Delete this note" }));
   expect(fns.onDelete).toHaveBeenCalledWith("n2");
 });
 
-test("labels can be added and removed, duplicates refused", () => {
+test("labels can be added and removed, duplicates refused", async () => {
   const fns = setup();
-  open(/Open verdict, notes and labels/);
+  open(/Verdict and notes/);
   const input = screen.getByRole("textbox", { name: "Label name" });
   fireEvent.change(input, { target: { value: "urgent" } });
   expect(screen.getByRole("button", { name: "Add label" })).toBeDisabled();
   fireEvent.change(input, { target: { value: "Follow up" } });
-  fireEvent.click(screen.getByRole("radio", { name: "Green" }));
+  await pickOption("Label colour", "Green");
   fireEvent.click(screen.getByRole("button", { name: "Add label" }));
   expect(fns.onLabels).toHaveBeenCalledWith([
     { name: "Urgent", color: "red" },
@@ -100,16 +101,16 @@ test("labels can be added and removed, duplicates refused", () => {
 
 test("loading notes", () => {
   setup({ notes: null });
-  open(/Open verdict, notes and labels$/);
+  open(/Verdict and notes$/);
   expect(screen.getByText("Loading notes…")).toBeInTheDocument();
 });
 
 test("verdict sits first and sets the analyst's verdict", () => {
   const fns = setup();
-  open(/Open verdict, notes and labels/);
+  open(/Verdict and notes/);
   const dialog = screen.getByRole("dialog");
   const first = dialog.querySelector("h3");
   expect(first).toHaveTextContent("Your verdict");
-  fireEvent.click(screen.getByRole("radio", { name: "Spam" }));
+  fireEvent.click(screen.getByRole("button", { name: "Spam" }));
   expect(fns.onUserVerdict).toHaveBeenCalledWith("spam");
 });

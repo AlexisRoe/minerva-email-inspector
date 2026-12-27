@@ -1,10 +1,13 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
+import { renderUi } from "@/test-utils";
 import { VirusTotalCard } from "./VirusTotalCard";
 
 function setup(keyHint: string | null, ready = true) {
   const props = { onSaveKey: vi.fn(), onRemoveKey: vi.fn(), onAuto: vi.fn() };
-  render(<VirusTotalCard keyHint={keyHint} autoHash autoDomain={false} ready={ready} {...props} />);
+  renderUi(
+    <VirusTotalCard keyHint={keyHint} autoHash autoDomain={false} ready={ready} {...props} />,
+  );
   return props;
 }
 
@@ -28,5 +31,7 @@ test("stored key: hint and remove; toggles report their field", () => {
 
 test("toggles disabled until loaded", () => {
   setup(null, false);
-  expect(screen.getByRole("switch", { name: "Look up link domains automatically" })).toBeDisabled();
+  expect(
+    screen.getByRole("switch", { name: "Look up link domains automatically" }),
+  ).toHaveAttribute("aria-disabled", "true");
 });

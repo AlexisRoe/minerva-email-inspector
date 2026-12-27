@@ -35,7 +35,7 @@ afterEach(() => vi.restoreAllMocks());
 
 test("builds summary data from report, headers and list", async () => {
   await setup();
-  expect(menu?.data).toMatchObject({ score: 82, verdict: "phishing", file: "dec0de01.eml" });
+  expect(menu?.data).toMatchObject({ score: 82, verdict: "phishing" });
   expect(menu?.data?.subject).not.toBe("");
   expect(menu?.data?.messageId).toMatch(/^<.+@.+>$/);
 });

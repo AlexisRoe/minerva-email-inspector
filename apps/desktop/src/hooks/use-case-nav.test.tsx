@@ -6,14 +6,14 @@ import { phishingCase } from "@/demo";
 import { createDemoBackend } from "@/demo/backend";
 import { mockCommands } from "@/ipc/bindings";
 import { renderAt } from "@/test-utils";
-import { useCaseTabs } from "./use-case-tabs";
+import { useCaseNav } from "./use-case-nav";
 
 function Probe() {
-  const tabs = useCaseTabs();
+  const nav = useCaseNav();
   return (
     <p>
-      {tabs
-        ? `${tabs.id}:${tabs.tabs.map((t) => `${t.label}${t.count ?? ""}${t.alert ? "!" : ""}`).join(",")}`
+      {nav
+        ? `${nav.id}:${nav.sections.map((t) => `${t.label}${t.count ?? ""}${t.alert ? "!" : ""}`).join(",")}`
         : "none"}
     </p>
   );
@@ -28,14 +28,14 @@ beforeEach(() => {
   mockCommands(createDemoBackend({ storage: localStorage, analysisMs: 1 }));
 });
 
-test("returns the case id and the five tabs on a case route", async () => {
+test("returns the case id and the five sections on a case route", async () => {
   await renderAt("/case/abc/iocs", withClient(<Probe />));
   expect(
     await screen.findByText("abc:Dashboard,Headers,Body,Attachments,IOCs"),
   ).toBeInTheDocument();
 });
 
-test("counts and red dots once the report is loaded; IOCs = sum of the sub-tabs", async () => {
+test("counts and risk marks once the report is loaded; IOCs = sum of the sub-tabs", async () => {
   const doc = phishingCase.report.report.document;
   await renderAt(`/case/${phishingCase.id}/iocs`, withClient(<Probe />));
   expect(

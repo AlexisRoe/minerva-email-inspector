@@ -1,3 +1,6 @@
+import { Heading } from "minerva-ui-lib/components/heading";
+import { Text } from "minerva-ui-lib/components/text";
+import { ErrorAlert } from "@/components/ErrorAlert";
 import { useDemoMode } from "@/hooks/use-demo-mode";
 import { strings } from "@/lib/strings";
 import { AccountCard } from "./AccountCard";
@@ -9,15 +12,16 @@ export function AccountsPage() {
   const page = useAccountsPage();
   const demo = useDemoMode();
   return (
-    <section className="flex flex-col gap-6">
-      <h2 className="sr-only">{t.title}</h2>
-      <p className="text-muted-foreground text-sm">{t.hint}</p>
-      {demo.enabled ? <p className="text-muted-foreground text-sm">{t.demoHint}</p> : null}
-      {page.loadFailed ? (
-        <p role="alert" className="text-destructive text-sm">
-          {t.loadFailed}
-        </p>
-      ) : null}
+    <>
+      <header className="flex flex-col gap-3">
+        <Heading level={1} size="h3">
+          {t.title}
+        </Heading>
+        <Text className="max-w-prose">
+          {t.hint} {demo.enabled ? t.demoHint : null}
+        </Text>
+      </header>
+      {page.loadFailed ? <ErrorAlert title={t.loadFailed} /> : null}
       <div className="grid items-start gap-6 lg:grid-cols-2">
         {page.cards.map((card) => (
           <AccountCard
@@ -29,6 +33,6 @@ export function AccountsPage() {
           />
         ))}
       </div>
-    </section>
+    </>
   );
 }

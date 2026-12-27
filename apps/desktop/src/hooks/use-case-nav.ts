@@ -1,19 +1,20 @@
 import { useParams } from "@tanstack/react-router";
-import type { CaseTab } from "@/components/CaseTabs";
 import type { Report } from "@/ipc/bindings";
 import { useReport } from "@/ipc/queries";
+import type { CaseSectionLink } from "@/lib/case-sections";
 import { strings } from "@/lib/strings";
+import { useMenuCase } from "./use-menu-case";
 
 type Anchored = "header" | "attachment" | "ioc";
 
-/** Red dot: a risk finding points into this section. */
+/** A risk finding points into this section. */
 function riskIn(report: Report, kind: Anchored): boolean {
   return report.findings.some(
     (f) => f.severity === "risk" && f.anchors.some((a) => a.kind === kind),
   );
 }
 
-function tabsOf(report: Report | undefined): readonly CaseTab[] {
+function sectionsOf(report: Report | undefined): readonly CaseSectionLink[] {
   const doc = report?.document;
   const { links, domains, ips, images } = doc?.ioc ?? {};
   return [
@@ -48,9 +49,13 @@ function tabsOf(report: Report | undefined): readonly CaseTab[] {
   ];
 }
 
-/** Case id and tabs (counts and red dots once the report is loaded) on a case route, else `null`. */
-export function useCaseTabs(): { id: string; tabs: readonly CaseTab[] } | null {
-  const { id } = useParams({ strict: false });
-  const report = useReport(id ?? "", id !== undefined);
-  return id ? { id, tabs: tabsOf(report.data?.report) } : null;
+/**
+ * The case the sidebar shows, with its sections (counts and risk marks once the report is loaded):
+ * the open one, or the one Settings and Accounts were reached from. `null` elsewhere.
+ */
+export function useCaseNav(): { id: string; sections: readonly CaseSectionLink[] } | null {
+  const params = useParams({ strict: false });
+  const id = useMenuCase(params.id ?? null);
+  const report = useReport(id ?? "", id !== null);
+  return id ? { id, sections: sectionsOf(report.data?.report) } : null;
 }

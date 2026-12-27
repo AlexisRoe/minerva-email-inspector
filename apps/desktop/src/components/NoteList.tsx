@@ -1,59 +1,51 @@
-import { Trash2 } from "lucide-react";
+import { Button } from "minerva-ui-lib/components/button";
+import { Text } from "minerva-ui-lib/components/text";
 import { useState } from "react";
 import { Markdown } from "@/components/Markdown";
-import { Button } from "@/components/ui/button";
 import type { Note } from "@/lib/case-menu";
 import { formatDateTime } from "@/lib/format";
 import { strings } from "@/lib/strings";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 const t = strings.notes;
 
 type NoteListProps = { notes: readonly Note[]; onDelete: (id: string) => void };
 
-/** Saved notes, newest first. About five fit; the rest scroll. Delete asks once inline. */
+/** Saved notes, newest first. Deleting asks once. */
 export function NoteList({ notes, onDelete }: NoteListProps) {
-  const [confirming, setConfirming] = useState<string | null>(null);
-  if (notes.length === 0) return <p className="text-muted-foreground text-sm">{t.none}</p>;
+  const [deleting, setDeleting] = useState<string | null>(null);
+  if (notes.length === 0) return <Text size="label">{t.none}</Text>;
   return (
-    <ol aria-label={t.saved} className="flex max-h-[32rem] flex-col gap-3 overflow-y-auto pe-1">
-      {notes.map((note) => (
-        <li key={note.id} className="flex flex-col gap-1 rounded-lg border px-3 py-2">
-          <div className="flex items-center justify-between gap-2">
-            <time dateTime={note.created} className="text-muted-foreground text-xs">
-              {formatDateTime(note.created) ?? note.created}
-            </time>
-            {confirming === note.id ? (
-              <div className="flex gap-1">
-                <Button size="xs" variant="ghost" onClick={() => setConfirming(null)}>
-                  {t.cancel}
-                </Button>
-                <Button
-                  size="xs"
-                  variant="destructive"
-                  onClick={() => {
-                    setConfirming(null);
-                    onDelete(note.id);
-                  }}
-                >
-                  {t.confirmDelete}
-                </Button>
-              </div>
-            ) : (
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                className="text-muted-foreground"
-                aria-label={t.delete}
-                title={t.delete}
-                onClick={() => setConfirming(note.id)}
-              >
-                <Trash2 aria-hidden />
+    <>
+      <ol aria-label={t.saved} className="flex flex-col border-border border-t">
+        {notes.map((note) => (
+          <li key={note.id} className="flex flex-col gap-2.5 border-border border-b py-4">
+            <div className="flex items-center justify-between gap-2.5">
+              <Text size="data" render={<time dateTime={note.created} />}>
+                {formatDateTime(note.created) ?? note.created}
+              </Text>
+              <Button variant="ghost" onClick={() => setDeleting(note.id)}>
+                {t.delete}
               </Button>
-            )}
-          </div>
-          <Markdown text={note.text} />
-        </li>
-      ))}
-    </ol>
+            </div>
+            <Markdown text={note.text} />
+          </li>
+        ))}
+      </ol>
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleting(null);
+        }}
+        title={t.deleteTitle}
+        description={t.deleteBody}
+        keep={t.keep}
+        confirm={t.confirmDelete}
+        onConfirm={() => {
+          if (deleting !== null) onDelete(deleting);
+          setDeleting(null);
+        }}
+      />
+    </>
   );
 }

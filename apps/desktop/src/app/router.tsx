@@ -8,6 +8,7 @@ import { HeadersPage } from "@/features/case/HeadersPage";
 import { IocsPage } from "@/features/case/IocsPage";
 import { InboxPage } from "@/features/inbox/InboxPage";
 import { SettingsPage } from "@/features/settings/SettingsPage";
+import { CaseLayout } from "./CaseLayout";
 import { Layout } from "./Layout";
 
 const rootRoute = createRootRoute({ component: Layout });
@@ -21,6 +22,7 @@ const caseRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/case/$id",
   params: { parse: (raw) => ({ id: z.string().min(1).max(128).parse(raw.id) }) },
+  component: CaseLayout,
 });
 const caseIndexRoute = createRoute({
   getParentRoute: () => caseRoute,
