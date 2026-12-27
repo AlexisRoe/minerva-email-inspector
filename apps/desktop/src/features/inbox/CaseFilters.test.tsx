@@ -1,6 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
-import { renderUi } from "@/test-utils";
+import { strings } from "@/lib/strings";
+import { pickOption, renderUi } from "@/test-utils";
 import { CaseFilters } from "./CaseFilters";
 import { NO_FILTERS } from "./cases";
 
@@ -40,4 +41,21 @@ test("reset shows only with active filters", () => {
   );
   fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
   expect(onReset).toHaveBeenCalledOnce();
+});
+
+test("label and date changes are reported", async () => {
+  const onChange = vi.fn();
+  renderUi(
+    <CaseFilters
+      filters={NO_FILTERS}
+      labels={["hr"]}
+      active={false}
+      onChange={onChange}
+      onReset={vi.fn()}
+    />,
+  );
+  await pickOption(strings.inbox.filters.labelField, "hr");
+  expect(onChange).toHaveBeenCalledWith("label", "hr");
+  await pickOption(strings.inbox.filters.date, strings.inbox.filters.date7);
+  expect(onChange).toHaveBeenCalledWith("date", "7d");
 });

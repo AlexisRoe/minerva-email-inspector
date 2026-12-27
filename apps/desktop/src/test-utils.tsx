@@ -66,13 +66,13 @@ export async function renderAt(path: string, ui: ReactNode) {
   return router;
 }
 
-/** jsdom has no `matchMedia`; `dark` sets the OS preference. */
+/** jsdom has no `matchMedia`; `dark` sets the OS preference. The window counts as wide. */
 export function mockMatchMedia(dark: boolean) {
   const listeners = new Set<() => void>();
   const state = { dark };
   window.matchMedia = ((query: string) => ({
     get matches() {
-      return state.dark && query.includes("dark");
+      return query.includes("min-width") || (state.dark && query.includes("dark"));
     },
     media: query,
     addEventListener: (_: string, l: () => void) => listeners.add(l),

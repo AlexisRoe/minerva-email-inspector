@@ -162,3 +162,136 @@ test("count and per-view findings", () => {
   ]);
   expect(findingsFor("ips", ctx.findings)).toEqual([]);
 });
+
+const field = (name: string, value: string) => ({ name, value, group: null, flag: null });
+
+/** A context with only what a test names; everything else is empty. */
+function bare(iocs: Partial<IocContext["iocs"]>, over: Partial<IocContext> = {}): IocContext {
+  return {
+    iocs: { ...ctxOf(legitCase).iocs, links: [], domains: [], ips: [], images: [], ...iocs },
+    headers: [],
+    auth: null,
+    findings: [],
+    reputation: [],
+    ...over,
+  };
+}
+
+const linkTo = (href: string, text = "Click", kind = "anchor") =>
+  ({ ...ctxOf(phishingCase).iocs.links[0], href, text, kind }) as IocContext["iocs"]["links"][0];
+
+test("links: bare IP, recipient in the address, image and unknown kinds", () => {
+  const ctx = bare(
+    {
+      links: [
+        linkTo("http://203.0.113.9/login"),
+        linkTo("https://a.example/?x=alex"),
+        linkTo("https://a.example/", "", "image"),
+        linkTo("tel:+49", "Call", "something-new"),
+      ],
+    },
+    { headers: [field("To", "Alex <alex@contoso.example>")] },
+  );
+  const [ip, tagged, image, other] = iocModel(ctx).links;
+  expect(ip?.checks).toContainEqual({ label: "Bare IP", tone: "risk" });
+  expect(tagged?.checks.map((c) => c.tone)).toEqual(["caution"]);
+  expect(image?.kind).not.toBe(other?.kind);
+  expect(other).toMatchObject({ checkable: false, reputation: { state: "unchecked" } });
+});
+
+test("a clean lookup result is not a flag", () => {
+  const entry = {
+    indicator: "https://a.example/",
+    kind: "url" as const,
+    malicious: 0,
+    suspicious: 0,
+    harmless: 60,
+    checked_at: "2026-12-02T09:00:00Z",
+  };
+  const m = iocModel(bare({ links: [linkTo("https://a.example/")] }, { reputation: [entry] }));
+  expect(m.links[0]?.reputation).toEqual({ state: "clean" });
+  expect(m.links[0] && isFlagged(m.links[0])).toBe(false);
+});
+
+test("domains: punycode is a risk, a verified sender is not, unknown places are named", () => {
+  const domain = (name: string, punycode = false) =>
+    ({
+      ...ctxOf(phishingCase).iocs.domains[0],
+      domain: name,
+      registered_domain: "",
+      punycode,
+    }) as IocContext["iocs"]["domains"][0];
+  const auth = legitCase.report.auth;
+  const m = iocModel(
+    bare(
+      { domains: [domain("xn--cntoso-0ta.example", true), domain("mail.shop.example")] },
+      { headers: [field("From", "Shop <news@shop.example>")], auth },
+    ),
+  );
+  expect(m.domains[0]?.tone).toBe("risk");
+  expect(m.domains[0]?.checks.some((c) => /punycode/i.test(c.label))).toBe(true);
+  expect(m.domains[1]?.tone).toBe("verified");
+});
+
+test("IP addresses: private, link host, softfail, and one found in the body only", () => {
+  const ip = (value: string, source = "header") =>
+    ({
+      ...ctxOf(phishingCase).iocs.ips[0],
+      value,
+      source,
+      type: value.includes(":") ? "ipv6" : "ipv4",
+    }) as IocContext["iocs"]["ips"][0];
+  const m = iocModel(
+    bare(
+      {
+        ips: [ip("10.0.0.5"), ip("203.0.113.9"), ip("198.51.100.7"), ip("192.0.2.1", "body")],
+        links: [linkTo("http://203.0.113.9/")],
+      },
+      {
+        headers: [
+          field("Received", "from unknown (unknown [10.0.0.5]) by mx.example"),
+          field("Received-SPF", "softfail (client-ip=198.51.100.7)"),
+        ],
+      },
+    ),
+  );
+  expect(m.ips.map((i) => i.tone)).toEqual(["verified", "risk", "risk", "neutral"]);
+  expect(m.ips[0]).toMatchObject({ rdns: null, scope: "Private" });
+  expect(m.ips[3]?.appearsIn).toMatch(/body/i);
+  for (const p of ["169.254.1.1", "100.64.0.1", "::1"]) expect(isPrivateIp(p)).toBe(true);
+});
+
+test("images: names from path, host, data type or content ID; long sources are cut", () => {
+  const image = (src: string, type: string, content_id: string | null = null) =>
+    ({
+      ...ctxOf(phishingCase).iocs.images[0],
+      src,
+      type,
+      content_id,
+      file_type: null,
+    }) as IocContext["iocs"]["images"][0];
+  const m = iocModel(
+    bare({
+      images: [
+        image("https://cdn.example/", "remote"),
+        image("cid:logo1", "cid"),
+        image("data:,x", "data"),
+        image(`https://cdn.example/${"a".repeat(200)}`, "remote"),
+      ],
+    }),
+  );
+  expect(m.images[0]?.name).toBe("cdn[.]example");
+  expect(m.images[1]?.name).toBe("cid:logo1");
+  expect(m.images[2]?.name).not.toBe("");
+  expect(m.images[3]?.source).toMatch(/…$/);
+});
+
+test("look-for: an email without indicators passes every view", () => {
+  const ctx = bare({});
+  const m = iocModel(ctx);
+  for (const view of ["links", "domains", "ips", "images"] as const) {
+    const tones = iocLookFor(view, m, ctx).map((i) => i.tone);
+    expect(tones).not.toContain("risk");
+    expect(tones).not.toContain("caution");
+  }
+});

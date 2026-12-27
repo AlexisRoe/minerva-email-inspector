@@ -114,3 +114,26 @@ test("verdict sits first and sets the analyst's verdict", () => {
   fireEvent.click(screen.getByRole("button", { name: "Spam" }));
   expect(fns.onUserVerdict).toHaveBeenCalledWith("spam");
 });
+
+test("shortcuts: ⌘B and ⌘I format, other keys do nothing; a refused note stays", async () => {
+  const fns = setup({ notes: [] });
+  fns.onAdd.mockResolvedValue(false);
+  open(/Verdict and notes/);
+  const box = screen.getByRole("textbox", { name: "New note" }) as HTMLTextAreaElement;
+  fireEvent.change(box, { target: { value: "call" } });
+  const press = (key: string, mod = true) => {
+    box.setSelectionRange(0, box.value.length);
+    fireEvent.keyDown(box, { key, metaKey: mod });
+  };
+  press("b", false);
+  press("x");
+  expect(box.value).toBe("call");
+  press("b");
+  expect(box.value).toBe("**call**");
+  fireEvent.change(box, { target: { value: "call" } });
+  press("i");
+  expect(box.value).toBe("*call*");
+  press("Enter");
+  await waitFor(() => expect(fns.onAdd).toHaveBeenCalledWith("*call*"));
+  expect(box.value).toBe("*call*");
+});
