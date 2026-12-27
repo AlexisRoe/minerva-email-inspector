@@ -147,7 +147,7 @@ coverage drops below these values:
 | --- | --- | --- | --- |
 | Rust workspace (without `src-tauri`) | `cargo llvm-cov` | 63 % lines | `justfile`, `coverage` recipe |
 | `crates/engine` | `cargo llvm-cov report` | 81 % lines | `justfile`, `coverage` recipe |
-| Frontend (`apps/desktop/src`) | Vitest, v8 | 9 % lines and statements, 8 % functions, 0 % branches | `apps/desktop/vitest.config.ts` |
+| Frontend (`apps/desktop/src`) | Vitest, v8 | 97 % lines and statements, 96 % functions, 91 % branches | `apps/desktop/vitest.config.ts` |
 | `apps/desktop/src/sandbox/` | Vitest, v8 | 100 % of everything | `apps/desktop/vitest.config.ts` |
 
 - The thresholds start just below the coverage measured when they were added; most code is

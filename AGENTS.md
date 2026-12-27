@@ -25,7 +25,6 @@ decisions: [`docs/adr/`](docs/adr/). Folder-specific rules: [`apps/desktop/AGENT
 - `just test` (Rust + UI), `just engine-test` + `cargo insta review`, `just e2e`, `just coverage`.
 - `just bindings` after changing any command, event or report type.
 - `just dev` full app; `just ui` UI in a browser with mocked IPC.
-- `just ui-add <component>…`: add shadcn/ui components with the pinned CLI → [ui-components.md](docs/agents/ui-components.md).
 - Single test: `cargo nextest run --locked -p <crate> <filter>`; `cd apps/desktop && pnpm exec vitest run <pattern>`.
 
 ## Hard rules (enforcer in brackets)
@@ -57,7 +56,7 @@ Read [security-checklist.md](docs/agents/security-checklist.md) before touching 
 | [security-checklist.md](docs/agents/security-checklist.md) | input, IPC, storage, network, deps, CI |
 | [ipc-command.md](docs/agents/ipc-command.md)               | adding or changing an IPC command      |
 | [frontend.md](docs/agents/frontend.md)                     | React code in `apps/desktop/src`       |
-| [ui-components.md](docs/agents/ui-components.md)           | shadcn/ui components, styling          |
+| [ui-components.md](docs/agents/ui-components.md)           | minerva-ui-lib, styling, local parts   |
 | [rust.md](docs/agents/rust.md)                             | Rust crates and the core               |
 | [testing.md](docs/agents/testing.md)                       | writing tests, coverage                |
 | [documentation.md](docs/agents/documentation.md)           | doc comments                           |

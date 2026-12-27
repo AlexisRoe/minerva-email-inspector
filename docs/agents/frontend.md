@@ -9,14 +9,14 @@ The UI is an **untrusted zone**: assume it may be compromised. It renders; it de
 | `app/`               | `App.tsx`, `Layout.tsx`, `router.tsx` (TanStack Router route tree)    |
 | `features/<name>/`   | one folder per feature: page, feature components, hooks, tests        |
 | `components/`        | shared app components (PascalCase), controlled                        |
-| `components/ui/`     | shadcn/ui primitives ([ui-components.md](ui-components.md))           |
+| `components/custom/` | parts `minerva-ui-lib` lacks ([ui-components.md](ui-components.md))   |
 | `hooks/`             | shared hooks (`use-*.ts`) used by more than one feature or `app/`     |
-| `lib/`               | shared helpers (`utils.ts` with `cn`, `notices.ts`)                   |
+| `lib/`               | shared helpers (`strings.ts`, `notices.ts`, `tone.ts`)                |
 | `ipc/`               | `bindings.ts` (generated), `queries.ts` (hooks), `mocks.ts`           |
 | `sandbox/`           | `SafeEmailFrame.tsx`, the only place email HTML renders               |
 
 A feature imports from `components/`, `hooks/`, `lib/`, `ipc/`; never from another feature. Shared code moves up.
-Imports outside the own folder use the `@/` alias (`@/components/ui/button`); same folder uses `./`.
+Imports outside the own folder use the `@/` alias (`@/components/ToneBadge`); same folder uses `./`.
 
 ## Views, components, hooks
 
@@ -65,7 +65,7 @@ export function InboxPage() {
 
 ## Routing
 
-- Routes in `app/router.tsx`; route params validated (`validateSearch` with Zod) before use.
+- Routes in `app/router.tsx`; case pages share `app/CaseLayout.tsx` (header, actions, notes); route params validated (`validateSearch` with Zod) before use.
 - Pages: `features/<name>/<Name>Page.tsx`.
 
 ## Forms
@@ -84,4 +84,4 @@ export function InboxPage() {
 
 Only through `<SafeEmailFrame>`: `srcdoc`, empty `sandbox`, inner CSP, DOMPurify over already-sanitised HTML.
 Never change it to make a feature work; the fix belongs in the engine's sanitiser. Strings from emails
-(subject, sender, filenames) are plain text: render as JSX text, never as HTML or URLs.
+(subject, sender, filenames) are plain text: render through `UntrustedText` (`minerva-ui-lib/security`), never as HTML or URLs.
