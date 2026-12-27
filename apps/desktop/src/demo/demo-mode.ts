@@ -1,4 +1,4 @@
-const KEY = "ea.demo";
+const KEY = "ei.demo";
 
 /** `just ui` (vite --mode mock): demo is the only backend there is, so it cannot be switched off. */
 export function isDemoForced(): boolean {

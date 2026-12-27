@@ -1,6 +1,6 @@
 # Data storage and schemas
 
-Companion to the [architecture concept](<Email Analyser – Architecture & Repository Design.md>); decision in [ADR 0013](../docs/adr/0013-single-sqlcipher-database.md). Owner: `crates/store` (app core). The engine never touches storage: it returns typed values, the core persists them.
+Companion to the [architecture concept](<Email Inspector – Architecture & Repository Design.md>); decision in [ADR 0013](../docs/adr/0013-single-sqlcipher-database.md). Owner: `crates/store` (app core). The engine never touches storage: it returns typed values, the core persists them.
 
 ## Decision
 
@@ -12,7 +12,7 @@ Companion to the [architecture concept](<Email Analyser – Architecture & Repos
 | DB for metadata + plain files for blobs  | No      | Attachments (potential malware) and raw mail sit unencrypted on disk, indexed by OS search/AV/backup; needs a second encryption scheme; delete is not atomic. |
 | Plain SQLite / JSON files                | No      | Violates "data at rest" control in the threat model.                                                                                                      |
 
-- Path: `<app data dir>/email-analyser.db`. Key: random 256-bit, in the keychain (`SecretId::DatabaseKey`), never in the DB or UI.
+- Path: `<app data dir>/email-inspector.db`. Key: random 256-bit, in the keychain (`SecretId::DatabaseKey`), never in the DB or UI.
 - Pragmas on open: `cipher_memory_security=ON`, `secure_delete=ON`, `foreign_keys=ON`, `journal_mode=WAL`, `trusted_schema=OFF`. Sweep ends with `wal_checkpoint(TRUNCATE)`; weekly `VACUUM`.
 - Large blobs (≤ 50 MB each, import cap) live in their own table so list/detail queries never load them; the hex view reads byte ranges with SQLite incremental blob I/O.
 - Time: ISO-8601 UTC text `YYYY-MM-DDTHH:MM:SSZ` (sortable, sweepable). Ids: UUID v4 text generated in the core. Hashes: raw `BLOB(32)` SHA-256.

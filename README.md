@@ -1,6 +1,7 @@
-# email-analyser
+# Email Inspector
 
-A local-first, Rust-based email analyser for `.eml` files (raw MIME), Gmail and Microsoft 365.
+A local-first, Rust-based email inspector for `.eml` files (raw MIME), Gmail and Microsoft 365.
+Part of the **Minerva** cybersecurity suite.
 Tauri 2 app with a React UI and a pure-Rust backend for Windows, macOS, Linux and iPadOS.
 Emails are treated as hostile input throughout.
 

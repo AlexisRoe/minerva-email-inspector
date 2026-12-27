@@ -1,4 +1,4 @@
-//! Email Analyser app core. **Trust zone: trusted broker.**
+//! Email Inspector app core. **Trust zone: trusted broker.**
 //!
 //! The only component that owns secrets, storage and network. The UI (untrusted, renders hostile
 //! content) reaches it exclusively through the typed commands in [`commands`]; each command must
@@ -58,7 +58,7 @@ pub fn run() {
 /// Logging without personal data: never log addresses, subjects, bodies, tokens or keys.
 /// A redaction layer and file rotation follow with the logging implementation.
 fn init_tracing() {
-    let filter = tracing_subscriber::EnvFilter::try_from_env("EMAIL_ANALYSER_LOG")
+    let filter = tracing_subscriber::EnvFilter::try_from_env("EMAIL_INSPECTOR_LOG")
         .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("info"));
     let _ = tracing_subscriber::fmt().with_env_filter(filter).with_target(false).try_init();
 }

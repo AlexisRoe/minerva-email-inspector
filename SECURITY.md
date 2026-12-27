@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please **do not open a public issue**. Report privately through
-[GitHub Security Advisories](https://github.com/AlexisRoe/email-analyser/security/advisories/new).
+[GitHub Security Advisories](https://github.com/AlexisRoe/minerva-email-inspector/security/advisories/new).
 You should get an answer within 7 days. Please include steps to reproduce and, if possible, a
 defanged sample (see `testdata/malicious/README.md`).
 

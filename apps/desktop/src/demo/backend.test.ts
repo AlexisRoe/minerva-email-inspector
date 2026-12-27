@@ -375,10 +375,10 @@ test("setSettings rejects out-of-range and unknown fields", () => {
 });
 
 test("corrupt stored settings fall back to defaults", () => {
-  storage.setItem("ea.demo.settings", "{not json");
+  storage.setItem("ei.demo.settings", "{not json");
   expect(api.getSettings()).toEqual(DEFAULT_SETTINGS);
   storage.setItem(
-    "ea.demo.settings",
+    "ei.demo.settings",
     JSON.stringify({ ...DEFAULT_SETTINGS, auto_lock_minutes: -5 }),
   );
   expect(api.getSettings()).toEqual(DEFAULT_SETTINGS);
@@ -522,8 +522,8 @@ test("exportMyData reports saved without writing anything", () => {
 });
 
 test("corrupt stored integrations fall back to defaults", () => {
-  storage.setItem("ea.demo.integrations", JSON.stringify({ vt_key_hint: "toolong" }));
+  storage.setItem("ei.demo.integrations", JSON.stringify({ vt_key_hint: "toolong" }));
   expect(api.getIntegrations()).toMatchObject({ vt_key_hint: null, siem: DEFAULT_SIEM });
-  storage.setItem("ea.demo.integrations", "{");
+  storage.setItem("ei.demo.integrations", "{");
   expect(api.listAccounts()).toEqual([]);
 });

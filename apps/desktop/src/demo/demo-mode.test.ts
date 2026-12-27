@@ -16,7 +16,7 @@ test("off by default, on after switching on, off again", () => {
 });
 
 test("only the exact stored flag counts", () => {
-  localStorage.setItem("ea.demo", "yes");
+  localStorage.setItem("ei.demo", "yes");
   expect(isDemoEnabled()).toBe(false);
 });
 

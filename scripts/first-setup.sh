@@ -169,7 +169,7 @@ append_once() { printf "grep -qs '%s' %s || echo '%s' >> %s" "$2" "$1" "$3" "$1"
 has_brew=0
 command -v brew >/dev/null 2>&1 && has_brew=1
 
-printf '%sEmail Analyser: local setup check%s (%s %s, shell %s)\n' "$BOLD" "$RESET" "$OS" "$(uname -m)" "$shell_name"
+printf '%sEmail Inspector: local setup check%s (%s %s, shell %s)\n' "$BOLD" "$RESET" "$OS" "$(uname -m)" "$shell_name"
 
 # --- Native build tools --------------------------------------------------------------------
 section "Native build tools"
@@ -394,7 +394,7 @@ if [[ "$origin" == *github.com* ]]; then
   ok "git remote origin" "$origin"
 else
   manual "git remote origin" "${origin:-not set}" \
-    "git remote add origin git@github.com:AlexisRoe/email-analyser.git"
+    "git remote add origin git@github.com:AlexisRoe/minerva-email-inspector.git"
 fi
 
 git_name="$(git config user.name)"

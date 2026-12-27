@@ -20,5 +20,5 @@ deny = [
   "security-framework", "secret-service", "tracing-appender", "fs-err", "dirs", "directories",
   # Tauri and the app's other workspace crates (the engine depends on none of them)
   "tauri", "sources", "auth-checks", "reputation", "siem", "store", "secrets", "egress",
-  "email-analyser-app",
+  "email-inspector-app",
 ]

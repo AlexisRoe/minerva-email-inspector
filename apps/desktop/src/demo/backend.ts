@@ -431,10 +431,10 @@ function siemPreview(siem: SiemSettings): string {
     "@timestamp": "2026-01-01T09:00:00Z",
     "event.kind": "alert",
     "event.action": "email-analysed",
-    "email_analyser.verdict": "phishing",
-    "email_analyser.score": 82,
-    "email_analyser.findings": ["reply_to_mismatch", "lookalike_domain"],
-    "email_analyser.auth": { spf: "fail", dkim: "none", dmarc: "fail" },
+    "email_inspector.verdict": "phishing",
+    "email_inspector.score": 82,
+    "email_inspector.findings": ["reply_to_mismatch", "lookalike_domain"],
+    "email_inspector.auth": { spf: "fail", dkim: "none", dmarc: "fail" },
   };
   if (siem.fields.indicators) {
     event["file.hash.sha256"] = ["9f2c…e1a0"];

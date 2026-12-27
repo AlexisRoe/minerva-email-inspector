@@ -22,7 +22,7 @@ setup:
 
 # Regenerate the TypeScript IPC bindings from the Rust commands
 bindings:
-    cargo run --quiet --locked -p email-analyser-app --bin export-bindings
+    cargo run --quiet --locked -p email-inspector-app --bin export-bindings
 
 # Full app: Vite HMR + incremental Rust rebuild
 dev: bindings

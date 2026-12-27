@@ -18,16 +18,16 @@ test("reports the stored state", () => {
     enabled: false,
     locked: false,
   });
-  localStorage.setItem("ea.demo", "1");
+  localStorage.setItem("ei.demo", "1");
   expect(renderHook(() => useDemoMode()).result.current.enabled).toBe(true);
 });
 
 test("switching stores the choice and reloads", () => {
   const { result } = renderHook(() => useDemoMode());
   result.current.setEnabled(true);
-  expect(localStorage.getItem("ea.demo")).toBe("1");
+  expect(localStorage.getItem("ei.demo")).toBe("1");
   expect(reload).toHaveBeenCalledOnce();
   result.current.setEnabled(false);
-  expect(localStorage.getItem("ea.demo")).toBeNull();
+  expect(localStorage.getItem("ei.demo")).toBeNull();
   expect(reload).toHaveBeenCalledTimes(2);
 });

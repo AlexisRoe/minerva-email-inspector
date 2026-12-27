@@ -1,5 +1,5 @@
 {
-  "name": "email-analyser-workspace",
+  "name": "email-inspector-workspace",
   "private": true,
   "packageManager": "pnpm@10.34.9",
   "engines": {

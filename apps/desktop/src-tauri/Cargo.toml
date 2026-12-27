@@ -1,16 +1,16 @@
 [package]
-name = "email-analyser-app"
-description = "Email Analyser app core: the trusted broker between UI, engine, storage and network."
+name = "email-inspector-app"
+description = "Email Inspector app core: the trusted broker between UI, engine, storage and network."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 publish.workspace = true
-default-run = "email-analyser-app"
+default-run = "email-inspector-app"
 
 [lib]
-name = "email_analyser_app_lib"
+name = "email_inspector_app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

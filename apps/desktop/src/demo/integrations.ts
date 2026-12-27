@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Account, IntegrationStatus_Serialize, SiemSettings } from "@/ipc/bindings";
 
-const KEY = "ea.demo.integrations";
+const KEY = "ei.demo.integrations";
 
 // Limits mirror the Rust validation in src-tauri/src/commands/integrations.rs.
 const MAX_CLIENT_ID_LEN = 256;

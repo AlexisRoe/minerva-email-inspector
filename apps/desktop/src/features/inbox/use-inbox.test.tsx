@@ -77,7 +77,7 @@ test("no offer while loading or when cases exist", async () => {
 });
 
 test("no offer when demo is already on", async () => {
-  localStorage.setItem("ea.demo", "1");
+  localStorage.setItem("ei.demo", "1");
   mockCommands({ listMessages: () => [] });
   const { result } = renderHook(() => useInbox(), { wrapper: queryWrapper() });
   await waitFor(() => expect(result.current.showDemoOffer).toBe(false));
