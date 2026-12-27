@@ -1,49 +1,31 @@
-import { Outlet, useMatchRoute } from "@tanstack/react-router";
-import { Settings, Users } from "lucide-react";
-import { CaseTabs } from "@/components/CaseTabs";
+import { Outlet, useLocation } from "@tanstack/react-router";
+import { SidebarInset, SidebarProvider } from "minerva-ui-lib/components/sidebar";
+import { SkipLink } from "minerva-ui-lib/components/skip-link";
+import { AppSidebar } from "@/components/AppSidebar";
 import { DemoBadge } from "@/components/DemoBadge";
-import { PageNav } from "@/components/PageNav";
-import { TopBar } from "@/components/TopBar";
-import { useCaseTabs } from "@/hooks/use-case-tabs";
+import { useCaseNav } from "@/hooks/use-case-nav";
 import { useDemoMode } from "@/hooks/use-demo-mode";
-import { useMenuCase } from "@/hooks/use-menu-case";
-import { useTheme } from "@/hooks/use-theme";
-import { strings } from "@/lib/strings";
-import { AppMenuConnected } from "./AppMenuConnected";
-import { CaseMenuConnected } from "./CaseMenuConnected";
-import { NotesDrawerConnected } from "./NotesDrawerConnected";
+import { useThemeGround } from "@/hooks/use-theme";
 
 export function Layout() {
-  const caseTabs = useCaseTabs();
-  useTheme(); // keeps `.dark` in sync on every page
+  useThemeGround();
+  const pathname = useLocation({ select: (l) => l.pathname });
+  const openCase = useCaseNav();
   const demo = useDemoMode();
-  const matchRoute = useMatchRoute();
-  const onSettings = matchRoute({ to: "/settings" }) !== false;
-  const onAccounts = matchRoute({ to: "/accounts" }) !== false;
-  const menuCase = useMenuCase(caseTabs?.id ?? null);
   return (
-    <div className="flex h-screen flex-col bg-background text-foreground">
-      <TopBar
-        logo={menuCase ? <CaseMenuConnected id={menuCase} /> : <AppMenuConnected />}
-        badge={
-          demo.enabled ? (
-            <DemoBadge onExit={demo.locked ? undefined : () => demo.setEnabled(false)} />
-          ) : undefined
-        }
-        tabs={
-          caseTabs ? (
-            <CaseTabs id={caseTabs.id} tabs={caseTabs.tabs} />
-          ) : onSettings ? (
-            <PageNav to="/settings" label={strings.nav.settings} icon={Settings} />
-          ) : onAccounts ? (
-            <PageNav to="/accounts" label={strings.nav.accounts} icon={Users} />
-          ) : undefined
-        }
-        end={caseTabs ? <NotesDrawerConnected id={caseTabs.id} /> : undefined}
-      />
-      <main className="flex-1 overflow-auto p-6">
-        <Outlet />
-      </main>
-    </div>
+    <SidebarProvider>
+      <SkipLink />
+      <AppSidebar pathname={pathname} openCase={openCase} />
+      <SidebarInset>
+        <div className="mx-auto flex max-w-7xl flex-col gap-8 p-4 pt-8 md:p-8">
+          {demo.enabled ? (
+            <div className="-mb-4 -ml-4">
+              <DemoBadge onExit={demo.locked ? undefined : () => demo.setEnabled(false)} />
+            </div>
+          ) : null}
+          <Outlet />
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

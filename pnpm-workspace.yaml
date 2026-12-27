@@ -8,7 +8,10 @@ minimumReleaseAge: 10080
 # entry once the version is older than 7 days.
 # - Biome 2.6.10 (published 2026-12-03): maintainer-approved early bump for v0.2.0. The CLI
 #   ships as per-platform packages, each listed with the exact version.
+# - minerva-ui-lib 1.0.0 (published 2026-12-26): our own UI library, maintainer-approved (ADR 0017).
+#   Its dependencies all pass the waiting period. Remove after 2027-01-02.
 minimumReleaseAgeExclude:
+  - "minerva-ui-lib@1.0.0"
   - "@biomejs/biome@2.6.10"
   - "@biomejs/cli-linux-x64@2.6.10"
   - "@biomejs/cli-win32-x64@2.6.10"

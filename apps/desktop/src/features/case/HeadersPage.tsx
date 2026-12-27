@@ -1,12 +1,14 @@
 import { useParams } from "@tanstack/react-router";
-import { SubBar, SubBarTabs } from "@/components/SubBar";
-import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
+import { Heading } from "minerva-ui-lib/components/heading";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "minerva-ui-lib/components/tabs";
+import { Text } from "minerva-ui-lib/components/text";
+import { FindingList } from "@/components/custom/FindingList";
 import { strings } from "@/lib/strings";
+import { Count, NotReady, SectionTitle, Split } from "./CaseView";
 import { DetectedPanel } from "./DetectedPanel";
 import { FindingDetail } from "./FindingDetail";
 import { HeaderFilters } from "./HeaderFilters";
-import { HeaderFindings } from "./HeaderFindings";
-import { HeaderTable } from "./HeaderTable";
+import { HeaderPages, HeaderTable } from "./HeaderTable";
 import { LookFor } from "./LookFor";
 import { RoutePanel } from "./RoutePanel";
 import { useHeadersTab } from "./use-headers-tab";
@@ -17,26 +19,21 @@ export function HeadersPage() {
   // Rendered only under /case/$id, which validates the id.
   const { id = "" } = useParams({ strict: false });
   const h = useHeadersTab(id);
-
-  const title = <h2 className="sr-only">{strings.case.headers}</h2>;
   if (!h.ready) {
     return (
-      <>
-        {title}
-        {h.failed ? (
-          <p role="alert">{t.loadFailed}</p>
-        ) : (
-          <p className="text-muted-foreground">{t.loading}</p>
-        )}
-      </>
+      <NotReady
+        title={strings.case.headers}
+        failed={h.failed}
+        loading={t.loading}
+        loadFailed={t.loadFailed}
+      />
     );
   }
-
   return (
-    <Tabs value={h.view} onValueChange={h.setView} className="gap-4">
-      {title}
-      <SubBar>
-        <SubBarTabs aria-label={t.views}>
+    <section className="flex flex-col gap-4">
+      <SectionTitle>{strings.case.headers}</SectionTitle>
+      <Tabs value={h.view} onValueChange={(v) => h.setView(String(v))}>
+        <TabsList variant="line" aria-label={t.views}>
           <TabsTrigger value="detected">
             {t.detected} <Count n={h.detected.cards.length} />
           </TabsTrigger>
@@ -44,10 +41,28 @@ export function HeadersPage() {
           <TabsTrigger value="all">
             {t.all} <Count n={h.total} />
           </TabsTrigger>
-        </SubBarTabs>
-      </SubBar>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="min-w-0">
+        </TabsList>
+        <Split
+          aside={
+            <>
+              {h.selectedFinding ? (
+                <FindingDetail
+                  finding={h.selectedFinding}
+                  onBack={h.clearSelection}
+                  onOpenIn={h.showInTable}
+                />
+              ) : (
+                <FindingList
+                  title={t.findingsTitle}
+                  description={t.findingsCount(h.findings.length)}
+                  findings={h.findings}
+                  onSelect={h.select}
+                />
+              )}
+              <LookFor items={h.lookFor} />
+            </>
+          }
+        >
           <TabsContent value="detected">
             <DetectedPanel detected={h.detected} />
           </TabsContent>
@@ -60,43 +75,20 @@ export function HeadersPage() {
             />
           </TabsContent>
           <TabsContent value="all">
-            <section
-              aria-labelledby="all-title"
-              className="overflow-hidden rounded-xl border bg-card"
-            >
-              <div className="flex flex-col gap-3 p-6 pb-3">
-                <h3 id="all-title" className="font-semibold text-lg">
-                  {t.allTitle}
-                </h3>
-                <HeaderFilters state={h.table} />
-                <p className="text-muted-foreground text-sm" aria-live="polite">
-                  {t.showing(h.table.rows.length, h.table.total)}
-                </p>
-              </div>
+            <section aria-labelledby="all-title" className="flex flex-col gap-4">
+              <Heading level={3} size="lead" id="all-title">
+                {t.allTitle}
+              </Heading>
+              <HeaderFilters state={h.table} />
+              <Text size="label" role="status">
+                {t.showing(h.table.matching, h.table.total)}
+              </Text>
               <HeaderTable rows={h.table.rows} focused={h.focused} />
+              <HeaderPages id={id} page={h.table.page} pages={h.table.pages} />
             </section>
           </TabsContent>
-        </div>
-        <aside className="flex flex-col gap-6">
-          <div className="rounded-xl border bg-card p-6">
-            {h.selectedFinding ? (
-              <FindingDetail
-                finding={h.selectedFinding}
-                onBack={h.clearSelection}
-                onOpenIn={h.showInTable}
-                onCopy={h.copy}
-              />
-            ) : (
-              <HeaderFindings findings={h.findings} onSelect={h.select} />
-            )}
-          </div>
-          <LookFor items={h.lookFor} />
-        </aside>
-      </div>
-    </Tabs>
+        </Split>
+      </Tabs>
+    </section>
   );
-}
-
-function Count({ n }: { n: number }) {
-  return <span className="ml-1 text-muted-foreground tabular-nums">{n}</span>;
 }

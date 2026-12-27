@@ -1,8 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
-import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { MinervaProviders } from "minerva-ui-lib/app";
+import { createI18n } from "minerva-ui-lib/i18n";
 import { router } from "./router";
+
+/** The library's own words ("Close", "Copied."); ours are in `lib/strings.ts`. */
+const i18n = createI18n({ languages: ["en"], fallback: "en" });
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -14,11 +17,10 @@ const queryClient = new QueryClient({
 
 export function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
+    <MinervaProviders i18n={i18n}>
+      <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
+      </QueryClientProvider>
+    </MinervaProviders>
   );
 }

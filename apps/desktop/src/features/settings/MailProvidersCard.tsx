@@ -1,10 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Button } from "minerva-ui-lib/components/button";
+import { Field, FieldError, FieldLabel } from "minerva-ui-lib/components/field";
+import { Input } from "minerva-ui-lib/components/input";
 import { useForm } from "react-hook-form";
-import { FormField } from "@/components/FormField";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { PROVIDERS, type Provider } from "@/lib/settings";
 import { strings } from "@/lib/strings";
+import { SettingsCard } from "./SettingsCard";
 import { clientIdSchema } from "./schemas";
 
 const t = strings.settings.mail;
@@ -17,11 +18,7 @@ type MailProvidersCardProps = {
 /** OAuth client IDs for Gmail and Microsoft (not secrets). */
 export function MailProvidersCard({ clientIds, onSave }: MailProvidersCardProps) {
   return (
-    <div className="grid gap-4">
-      <div>
-        <h4 className="font-medium">{t.title}</h4>
-        <p className="text-muted-foreground text-sm">{t.hint}</p>
-      </div>
+    <SettingsCard title={t.title} hint={t.hint}>
       {PROVIDERS.map((p) => (
         <ClientIdForm
           key={`${p}:${clientIds[p] ?? ""}`}
@@ -30,7 +27,7 @@ export function MailProvidersCard({ clientIds, onSave }: MailProvidersCardProps)
           onSave={(id) => onSave(p, id)}
         />
       ))}
-    </div>
+    </SettingsCard>
   );
 }
 
@@ -39,7 +36,6 @@ function ClientIdForm(props: {
   value: string;
   onSave: (clientId: string) => Promise<unknown>;
 }) {
-  const id = `client-id-${props.provider}`;
   const form = useForm({
     resolver: zodResolver(clientIdSchema),
     defaultValues: { clientId: props.value },
@@ -49,34 +45,23 @@ function ClientIdForm(props: {
     <form
       noValidate
       onSubmit={form.handleSubmit(({ clientId }) => props.onSave(clientId))}
-      className="grid gap-2"
+      className="flex flex-col gap-4"
     >
-      <FormField id={id} label={t[props.provider]} error={error}>
-        <div className="flex flex-wrap gap-2">
-          <Input
-            id={id}
-            autoComplete="off"
-            spellCheck={false}
-            placeholder={t.placeholder}
-            aria-invalid={error ? true : undefined}
-            className="h-11 min-w-64 flex-1"
-            {...form.register("clientId")}
-          />
-          <Button type="submit" className="h-11">
-            {strings.settings.save}
+      <Field invalid={Boolean(error)}>
+        <FieldLabel>{t[props.provider]}</FieldLabel>
+        <Input autoComplete="off" spellCheck={false} {...form.register("clientId")} />
+        <FieldError match={Boolean(error)}>{error}</FieldError>
+      </Field>
+      <div className="flex flex-wrap gap-2.5">
+        <Button type="submit" variant="secondary">
+          {strings.settings.save}
+        </Button>
+        {props.value ? (
+          <Button variant="ghost" onClick={() => props.onSave("")}>
+            {t.clear}
           </Button>
-          {props.value ? (
-            <Button
-              type="button"
-              variant="outline"
-              className="h-11"
-              onClick={() => props.onSave("")}
-            >
-              {t.clear}
-            </Button>
-          ) : null}
-        </div>
-      </FormField>
+        ) : null}
+      </div>
     </form>
   );
 }

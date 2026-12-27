@@ -1,90 +1,71 @@
+import { toast } from "minerva-ui-lib/components/toast";
+import type { ByteSource } from "minerva-ui-lib/security";
 import { useState } from "react";
-import { toast } from "sonner";
-import type { HexRow } from "@/ipc/bindings";
 import {
   CommandError,
-  HEX_PAGE_ROWS,
+  fetchBytes,
   useHex,
   useReport,
   useSafeBody,
   useSaveAttachmentZip,
 } from "@/ipc/queries";
 import { strings } from "@/lib/strings";
-import { type AttachmentCard, attachmentCards, attachmentLookFor } from "./attachments-model";
+import {
+  type AttachmentCard,
+  attachmentCards,
+  attachmentLookFor,
+  signatureRange,
+} from "./attachments-model";
 import { type BodyFinding, buildBodyModel } from "./body-model";
-import { copyDefanged } from "./copy-defanged";
-
-export type { HexRow };
 
 const t = strings.attachments;
 
 /** Mirrors `ZIP_PASSWORD` in `src-tauri/src/commands/investigate.rs`. */
 export const ZIP_PASSWORD = "infected";
 
-const ROW_BYTES = 16;
+/** The core marks the signature bytes; they stand within the first kilobyte. */
+const SIGNATURE_ROWS = 64;
 
-type HexTarget = { id: string; name: string; size: number };
+type HexFile = { id: string; name: string; source: ByteSource };
 
-export type HexView = {
-  open: boolean;
-  name: string;
-  rows: readonly HexRow[];
-  /** 0-based. */
-  page: number;
-  pages: number;
-  /** Bytes on this page: first and last offset (1-based for display) and the blob size. */
-  from: number;
-  to: number;
-  total: number;
-  loading: boolean;
-  error: string | null;
-  setPage: (page: number) => void;
+export type HexState = {
+  /** The file whose bytes are shown; `null` closes the view. */
+  file: HexFile | null;
+  /** Offsets of the first and last byte of the file signature. */
+  signature: { first: number; last: number } | null;
   close: () => void;
 };
 
-/** Paged hex view of one attachment: one `get_hex` call per page of 256 rows (4 KiB). */
-function useHexView(caseId: string) {
-  const [target, setTarget] = useState<HexTarget | null>(null);
-  const [page, setPageState] = useState(0);
-  const hex = useHex(
+/** Bytes of one attachment, one `get_hex` call per page. */
+function useHexFile(caseId: string) {
+  const [file, setFile] = useState<HexFile | null>(null);
+  const head = useHex(
     {
       id: caseId,
-      source: { target: "attachment", id: target?.id ?? "" },
-      first_row: page * HEX_PAGE_ROWS,
-      rows: HEX_PAGE_ROWS,
+      source: { target: "attachment", id: file?.id ?? "" },
+      first_row: 0,
+      rows: SIGNATURE_ROWS,
     },
-    target !== null,
+    file !== null,
   );
-  const total = hex.data?.total_size ?? target?.size ?? 0;
-  const pages = Math.max(1, Math.ceil(total / (ROW_BYTES * HEX_PAGE_ROWS)));
-  const rows = hex.data?.rows ?? [];
-  const first = rows[0]?.offset ?? 0;
-  const err = hex.error;
-  const view: HexView = {
-    open: target !== null,
-    name: target?.name ?? "",
-    rows,
-    page,
-    pages,
-    from: rows.length > 0 ? first + 1 : 0,
-    to: Math.min(total, first + rows.length * ROW_BYTES),
-    total,
-    loading: hex.isPending || hex.isPlaceholderData,
-    error:
-      err === null
-        ? null
-        : err instanceof CommandError && err.appError.kind === "not_implemented"
-          ? t.hexUnavailable
-          : t.hexFailed,
-    setPage: (p: number) => setPageState(Math.min(Math.max(0, p), pages - 1)),
-    close: () => setTarget(null),
+  const state: HexState = {
+    file,
+    signature: file && !head.isPlaceholderData ? signatureRange(head.data?.rows ?? []) : null,
+    close: () => setFile(null),
   };
   return {
-    view,
-    inspect: (c: AttachmentCard) => {
-      setPageState(0);
-      setTarget({ id: c.id, name: c.name, size: c.size });
-    },
+    state,
+    // Made here, not while rendering: for `HexView` another source object is another file.
+    inspect: (c: AttachmentCard) =>
+      setFile({
+        id: c.id,
+        name: c.name,
+        source: {
+          size: c.size,
+          read: (offset, length) =>
+            fetchBytes(caseId, { target: "attachment", id: c.id }, offset, length),
+        },
+      }),
   };
 }
 
@@ -93,7 +74,7 @@ export function useAttachmentsTab(id: string) {
   const report = useReport(id);
   const safeBody = useSafeBody(id);
   const save = useSaveAttachmentZip();
-  const hex = useHexView(id);
+  const hex = useHexFile(id);
   const [filter, setFilter] = useState<string>("all");
   const [selectedN, setSelectedN] = useState<number | null>(null);
 
@@ -113,8 +94,7 @@ export function useAttachmentsTab(id: string) {
     ready: true as const,
     failed: false,
     cards: shown,
-    chips: cards.map((c) => ({ id: c.id, name: c.name, size: c.sizeText })),
-    total: cards.length,
+    files: cards.map((c) => ({ id: c.id, name: c.name })),
     filter,
     setFilter: (v: string) => {
       if (v === "all" || cards.some((c) => c.id === v)) setFilter(v);
@@ -131,9 +111,7 @@ export function useAttachmentsTab(id: string) {
       if (card) setFilter(card.id);
     },
     lookFor: attachmentLookFor(cards),
-    copy: copyDefanged,
-    copyHash: (c: AttachmentCard) => copyDefanged(c.sha256, t.hashCopied),
-    hex: hex.view,
+    hex: hex.state,
     inspect: hex.inspect,
     saving: save.isPending ? (save.variables?.attachment ?? null) : null,
     saveZip: (c: AttachmentCard) =>
@@ -141,14 +119,17 @@ export function useAttachmentsTab(id: string) {
         { id, attachment: c.id },
         {
           onSuccess: (saved) => {
-            if (saved) toast.success(t.saved, { description: t.savedHint(ZIP_PASSWORD) });
+            if (saved)
+              toast.add({ title: t.saved, description: t.savedHint(ZIP_PASSWORD), timeout: 0 });
           },
           onError: (e) =>
-            toast.error(
-              e instanceof CommandError && e.appError.kind === "not_implemented"
-                ? t.saveUnavailable
-                : t.saveFailed,
-            ),
+            toast.add({
+              title:
+                e instanceof CommandError && e.appError.kind === "not_implemented"
+                  ? t.saveUnavailable
+                  : t.saveFailed,
+              priority: "high",
+            }),
         },
       ),
   };

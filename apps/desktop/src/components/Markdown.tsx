@@ -1,12 +1,20 @@
+import { Code } from "minerva-ui-lib/components/code";
+import { CodeBlock } from "minerva-ui-lib/components/code-block";
+import { Text } from "minerva-ui-lib/components/text";
+import { UntrustedText } from "minerva-ui-lib/security";
 import { Fragment } from "react";
 import { type Block, type Inline, parseMarkdown } from "@/lib/markdown";
+import { strings } from "@/lib/strings";
+
+/** A note holds at most 10 000 characters; its code is never cut. */
+const MAX_CODE = 10_000;
 
 type MarkdownProps = { text: string };
 
 /** Renders a note's Markdown subset as React elements (JSX text only, never HTML). */
 export function Markdown({ text }: MarkdownProps) {
   return (
-    <div className="flex flex-col gap-2 break-words text-sm">
+    <div className="flex flex-col gap-2.5 break-words text-label">
       {parseMarkdown(text).map((block, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: derived from the text, never reordered
         <BlockView key={i} block={block} />
@@ -15,15 +23,15 @@ export function Markdown({ text }: MarkdownProps) {
   );
 }
 
-const HEADING_SIZE = { 1: "text-lg", 2: "text-base", 3: "text-sm" } as const;
-
 function BlockView({ block }: { block: Block }) {
   switch (block.kind) {
     case "heading":
       return (
-        <p className={`font-semibold ${HEADING_SIZE[block.level]}`}>
-          <Inlines nodes={block.children} />
-        </p>
+        <Text size={block.level === 3 ? "label" : "body"}>
+          <strong>
+            <Inlines nodes={block.children} />
+          </strong>
+        </Text>
       );
     case "paragraph":
       return (
@@ -33,15 +41,15 @@ function BlockView({ block }: { block: Block }) {
       );
     case "quote":
       return (
-        <blockquote className="border-s-2 ps-3 text-muted-foreground">
+        <blockquote className="border-border border-l pl-4">
           <Lines rows={block.lines} />
         </blockquote>
       );
     case "code":
       return (
-        <pre className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">
-          {block.text}
-        </pre>
+        <CodeBlock aria-label={strings.notes.code} wrap>
+          <UntrustedText text={block.text} maxLength={MAX_CODE} />
+        </CodeBlock>
       );
     case "list": {
       const items = block.items.map((item, i) => (
@@ -51,9 +59,9 @@ function BlockView({ block }: { block: Block }) {
         </li>
       ));
       return block.ordered ? (
-        <ol className="list-decimal ps-5">{items}</ol>
+        <ol className="list-decimal pl-5">{items}</ol>
       ) : (
-        <ul className="list-disc ps-5">{items}</ul>
+        <ul className="list-disc pl-5">{items}</ul>
       );
     }
   }
@@ -81,7 +89,7 @@ function InlineView({ node }: { node: Inline }) {
     case "text":
       return node.text;
     case "code":
-      return <code className="rounded bg-muted px-1 font-mono text-xs">{node.text}</code>;
+      return <Code>{node.text}</Code>;
     case "strong":
       return (
         <strong>

@@ -1,12 +1,12 @@
 import { useParams } from "@tanstack/react-router";
-import { SubBar, SubBarTabs } from "@/components/SubBar";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
+import { CopyButton } from "minerva-ui-lib/components/copy-button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "minerva-ui-lib/components/tabs";
+import { Toggle } from "minerva-ui-lib/components/toggle";
+import { FindingList } from "@/components/custom/FindingList";
 import { strings } from "@/lib/strings";
+import { Count, NotReady, SectionTitle, Split } from "./CaseView";
 import { FindingDetail } from "./FindingDetail";
-import { HeaderFindings } from "./HeaderFindings";
-import { ImageCards } from "./ImageCards";
-import { DomainsTable, IpsTable, LinksTable } from "./IocTables";
+import { DomainsTable, ImagesTable, IpsTable, LinksTable } from "./IocTables";
 import { LookFor } from "./LookFor";
 import { useIocsTab } from "./use-iocs-tab";
 import { VtNoticeDialog } from "./VtNoticeDialog";
@@ -17,37 +17,22 @@ export function IocsPage() {
   // Rendered only under /case/$id, which validates the id.
   const { id = "" } = useParams({ strict: false });
   const i = useIocsTab(id);
-
-  const title = <h2 className="sr-only">{strings.case.iocs}</h2>;
   if (!i.ready) {
     return (
-      <>
-        {title}
-        {i.failed ? (
-          <p role="alert">{t.loadFailed}</p>
-        ) : (
-          <p className="text-muted-foreground">{t.loading}</p>
-        )}
-      </>
+      <NotReady
+        title={strings.case.iocs}
+        failed={i.failed}
+        loading={t.loading}
+        loadFailed={t.loadFailed}
+      />
     );
   }
-
+  const table = { focused: i.focused, flaggedOnly: i.flaggedOnly };
   return (
-    <Tabs value={i.view} onValueChange={i.setView} className="gap-4">
-      {title}
-      <SubBar
-        actions={
-          <div className="flex gap-2">
-            <Button variant="outline" aria-pressed={i.flaggedOnly} onClick={i.toggleFlaggedOnly}>
-              {t.flaggedOnly}
-            </Button>
-            <Button variant="outline" onClick={i.copyAll}>
-              {t.copyAll}
-            </Button>
-          </div>
-        }
-      >
-        <SubBarTabs aria-label={t.views}>
+    <section className="flex flex-col gap-4">
+      <SectionTitle>{strings.case.iocs}</SectionTitle>
+      <Tabs value={i.view} onValueChange={(v) => i.setView(String(v))}>
+        <TabsList variant="line" aria-label={t.views}>
           <TabsTrigger value="links">
             {t.links} <Count n={i.counts.links} />
           </TabsTrigger>
@@ -60,59 +45,59 @@ export function IocsPage() {
           <TabsTrigger value="images">
             {t.images} <Count n={i.counts.images} />
           </TabsTrigger>
-        </SubBarTabs>
-      </SubBar>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="min-w-0">
+        </TabsList>
+        <Split
+          aside={
+            <>
+              {i.selectedFinding ? (
+                <FindingDetail
+                  finding={i.selectedFinding}
+                  onBack={i.clearSelection}
+                  onOpenIn={i.showInTable}
+                />
+              ) : (
+                <FindingList
+                  title={t.findingsTitle(i.viewTitle)}
+                  description={t.findingsCount(i.findings.length)}
+                  findings={i.findings}
+                  onSelect={i.select}
+                />
+              )}
+              <LookFor items={i.lookFor} title={t.lookFor} />
+            </>
+          }
+        >
+          <div className="flex flex-wrap items-start gap-2.5">
+            <Toggle
+              variant="outline"
+              pressed={i.flaggedOnly}
+              onPressedChange={(on) => i.setFlaggedOnly(on)}
+            >
+              {t.flaggedOnly}
+            </Toggle>
+            <CopyButton value={i.allText} disabled={i.allText === ""}>
+              {t.copyAll}
+            </CopyButton>
+          </div>
           <TabsContent value="links">
-            <LinksTable
-              rows={i.links}
-              focused={i.focused}
-              flaggedOnly={i.flaggedOnly}
-              checking={i.checking}
-              onCheck={i.checkUrl}
-            />
+            <LinksTable {...table} rows={i.links} checking={i.checking} onCheck={i.checkUrl} />
           </TabsContent>
-          <TabsContent value="domains">
-            <DomainsTable rows={i.domains} focused={i.focused} flaggedOnly={i.flaggedOnly} />
+          <TabsContent value="domains" className="flex flex-col gap-4">
+            <DomainsTable {...table} rows={i.domains} />
           </TabsContent>
-          <TabsContent value="ips">
-            <IpsTable rows={i.ips} focused={i.focused} flaggedOnly={i.flaggedOnly} />
+          <TabsContent value="ips" className="flex flex-col gap-4">
+            <IpsTable {...table} rows={i.ips} />
           </TabsContent>
           <TabsContent value="images">
-            <ImageCards rows={i.images} focused={i.focused} flaggedOnly={i.flaggedOnly} />
+            <ImagesTable {...table} rows={i.images} />
           </TabsContent>
-        </div>
-        <aside className="flex flex-col gap-6">
-          <div className="rounded-xl border bg-card p-6">
-            {i.selectedFinding ? (
-              <FindingDetail
-                finding={i.selectedFinding}
-                onBack={i.clearSelection}
-                onOpenIn={i.showInTable}
-                onCopy={i.copy}
-              />
-            ) : (
-              <HeaderFindings
-                findings={i.findings}
-                onSelect={i.select}
-                title={t.findingsTitle(i.viewTitle)}
-                count={t.findingsCount}
-              />
-            )}
-          </div>
-          <LookFor items={i.lookFor} title={t.lookFor} />
-        </aside>
-      </div>
+        </Split>
+      </Tabs>
       <VtNoticeDialog
         open={i.vtNotice.open}
         onConfirm={i.vtNotice.confirm}
         onCancel={i.vtNotice.cancel}
       />
-    </Tabs>
+    </section>
   );
-}
-
-function Count({ n }: { n: number }) {
-  return <span className="ml-1 text-muted-foreground tabular-nums">{n}</span>;
 }

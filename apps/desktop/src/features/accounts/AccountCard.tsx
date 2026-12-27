@@ -1,7 +1,17 @@
-import { Link } from "@tanstack/react-router";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Alert, AlertTitle } from "minerva-ui-lib/components/alert";
+import { Badge } from "minerva-ui-lib/components/badge";
+import { Button } from "minerva-ui-lib/components/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "minerva-ui-lib/components/card";
+import { Link } from "minerva-ui-lib/components/link";
+import { Text } from "minerva-ui-lib/components/text";
+import { routerLink } from "@/components/router-link";
 import type { Provider } from "@/lib/settings";
 import { strings } from "@/lib/strings";
 
@@ -24,60 +34,55 @@ type AccountCardProps = {
 export function AccountCard({ data, busy, onConnect, onDisconnect }: AccountCardProps) {
   const { provider, account } = data;
   const titleId = `account-${provider}`;
+  const connect = (
+    <Button variant="secondary" disabled={busy} onClick={onConnect}>
+      {t.connect}
+    </Button>
+  );
   return (
     <Card role="region" aria-labelledby={titleId}>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <h3 id={titleId}>{t.providers[provider]}</h3>
-          {account && !account.needsReauth ? (
-            <Badge variant="secondary">{t.connected}</Badge>
-          ) : null}
+        <CardTitle render={(props) => <h2 {...props} id={titleId} />}>
+          {t.providers[provider]}
         </CardTitle>
         <CardDescription>{t.readOnly(t.scopes[provider])}</CardDescription>
+        {account && !account.needsReauth ? (
+          <CardAction>
+            <Badge variant="success">{t.connected}</Badge>
+          </CardAction>
+        ) : null}
       </CardHeader>
-      <CardContent className="grid gap-3 text-sm">
+      <CardContent className="flex flex-col items-start gap-4">
         {account ? (
           <>
-            <p>
+            <Text>
               {t.connectedAs(account.address)}
               {account.since ? ` · ${t.since(account.since)}` : null}
-            </p>
+            </Text>
             {account.needsReauth ? (
-              <p role="alert" className="text-warning">
-                {t.needsReauth}
-              </p>
+              <Alert variant="warning">
+                <AlertTitle>{t.needsReauth}</AlertTitle>
+              </Alert>
             ) : null}
-            <div className="flex flex-wrap gap-2">
-              {account.needsReauth ? (
-                <Button className="h-11" disabled={busy} onClick={onConnect}>
-                  {t.connect}
-                </Button>
-              ) : null}
-              <Button
-                variant="outline"
-                className="h-11"
-                disabled={busy}
-                onClick={() => onDisconnect(account.id)}
-              >
+            <div className="flex flex-wrap gap-2.5">
+              {account.needsReauth ? connect : null}
+              <Button variant="secondary" disabled={busy} onClick={() => onDisconnect(account.id)}>
                 {t.disconnect}
               </Button>
             </div>
           </>
         ) : data.hasClientId ? (
-          <div>
-            <Button className="h-11" disabled={busy} onClick={onConnect}>
-              {t.connect}
-            </Button>
-          </div>
+          connect
         ) : (
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-muted-foreground">{t.noClientId}</p>
-            <Button asChild variant="outline" className="h-11">
-              <Link to="/settings" hash="integrations">
-                {t.openSettings}
-              </Link>
-            </Button>
-          </div>
+          <Text>
+            {t.noClientId}{" "}
+            <Link
+              href="/settings#integrations"
+              render={routerLink({ to: "/settings", hash: "integrations" })}
+            >
+              {t.openSettings}
+            </Link>
+          </Text>
         )}
       </CardContent>
     </Card>

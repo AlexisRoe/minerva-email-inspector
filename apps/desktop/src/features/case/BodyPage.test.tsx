@@ -81,10 +81,10 @@ test("clicking a finding shows defanged evidence, copies it and opens IOCs", asy
 
 test("plain text and source views render as text", async () => {
   await setup();
-  fireEvent.mouseDown(screen.getByRole("tab", { name: "Plain text" }));
-  const plain = screen.getByRole("region", { name: "Plain text" });
-  expect(plain.textContent).toMatch(/^Dear colleague,/);
-  fireEvent.mouseDown(screen.getByRole("tab", { name: "Source" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Plain text" }));
+  const plain = await screen.findByRole("region", { name: "Plain text" });
+  expect(plain).toHaveTextContent(/Dear colleague,/);
+  fireEvent.click(screen.getByRole("tab", { name: "Source" }));
   const source = await screen.findByRole("region", { name: "Source" });
   expect(source.textContent).toContain("Subject: Action required: your November payslip is ready");
   expect(source.querySelector("a")).toBeNull();

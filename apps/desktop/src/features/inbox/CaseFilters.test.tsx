@@ -1,11 +1,13 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
+import { strings } from "@/lib/strings";
+import { pickOption, renderUi } from "@/test-utils";
 import { CaseFilters } from "./CaseFilters";
 import { NO_FILTERS } from "./cases";
 
 test("search and verdict changes are reported", () => {
   const onChange = vi.fn();
-  render(
+  renderUi(
     <CaseFilters
       filters={NO_FILTERS}
       labels={["hr"]}
@@ -18,13 +20,13 @@ test("search and verdict changes are reported", () => {
     target: { value: "pay" },
   });
   expect(onChange).toHaveBeenCalledWith("search", "pay");
-  fireEvent.click(screen.getByRole("radio", { name: "Risk" }));
+  fireEvent.click(screen.getByRole("button", { name: "Risk" }));
   expect(onChange).toHaveBeenCalledWith("verdict", "risk");
 });
 
 test("reset shows only with active filters", () => {
   const onReset = vi.fn();
-  const { rerender } = render(
+  const { rerender } = renderUi(
     <CaseFilters
       filters={NO_FILTERS}
       labels={[]}
@@ -39,4 +41,21 @@ test("reset shows only with active filters", () => {
   );
   fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
   expect(onReset).toHaveBeenCalledOnce();
+});
+
+test("label and date changes are reported", async () => {
+  const onChange = vi.fn();
+  renderUi(
+    <CaseFilters
+      filters={NO_FILTERS}
+      labels={["hr"]}
+      active={false}
+      onChange={onChange}
+      onReset={vi.fn()}
+    />,
+  );
+  await pickOption(strings.inbox.filters.labelField, "hr");
+  expect(onChange).toHaveBeenCalledWith("label", "hr");
+  await pickOption(strings.inbox.filters.date, strings.inbox.filters.date7);
+  expect(onChange).toHaveBeenCalledWith("date", "7d");
 });

@@ -1,6 +1,6 @@
 // Pure view model of the Attachments tab: cards, type check, "What to look for".
 // Attachment metadata is hostile input: names and types are shown as text, never used as paths.
-import type { Attachment, ReputationEntry } from "@/ipc/bindings";
+import type { Attachment, HexRow, ReputationEntry } from "@/ipc/bindings";
 import { formatSize } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import type { BodyFinding } from "./body-model";
@@ -182,4 +182,14 @@ export function attachmentLookFor(cards: readonly AttachmentCard[]): LookForItem
         : item("rep", "neutral", t.lookForRep, t.notChecked);
 
   return [types, ext, rep];
+}
+
+/** Offsets of the bytes the core highlights as the file signature; `null` without one. */
+export function signatureRange(rows: readonly HexRow[]): { first: number; last: number } | null {
+  const marks = rows.flatMap((r) =>
+    r.highlights.map((h) => ({ first: r.offset + h.start, last: r.offset + h.start + h.len - 1 })),
+  );
+  const [start] = marks;
+  if (start === undefined) return null;
+  return { first: start.first, last: Math.max(...marks.map((m) => m.last)) };
 }

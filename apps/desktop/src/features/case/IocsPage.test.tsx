@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { toast } from "minerva-ui-lib/components/toast";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { legitCase, phishingCase } from "@/demo";
 import { createDemoBackend } from "@/demo/backend";
 import { mockCommands } from "@/ipc/bindings";
@@ -16,19 +16,14 @@ async function setup(id = phishingCase.id) {
   await renderAt(
     `/case/${id}/iocs`,
     <QueryClientProvider client={client}>
-      <TooltipProvider>
-        <IocsPage />
-      </TooltipProvider>
+      <IocsPage />
     </QueryClientProvider>,
   );
   await screen.findByRole("heading", { name: "Findings in Links" });
 }
 
 const tab = (name: RegExp) => screen.getByRole("tab", { name });
-const open = (name: RegExp) => {
-  fireEvent.mouseDown(tab(name));
-  fireEvent.click(tab(name));
-};
+const open = (name: RegExp) => fireEvent.click(tab(name));
 
 beforeEach(() => {
   mockCommands(createDemoBackend({ storage: localStorage, analysisMs: 1 }));
@@ -133,22 +128,76 @@ test("IP addresses and images", async () => {
   expect(within(ips).getByText("mail.c0ntoso-hr.test")).toBeVisible();
   expect(within(ips).getByText("Not in SPF")).toBeVisible();
   open(/Images/);
-  const images = await screen.findByRole("list", { name: "Images" });
-  expect(within(images).getAllByRole("listitem")).toHaveLength(3);
+  const images = await screen.findByRole("table", { name: "Images" });
+  expect(within(images).getAllByRole("row")).toHaveLength(4);
   expect(within(images).getByText("Not loaded. Remote images stay blocked.")).toBeVisible();
   expect(document.querySelector("img")).toBeNull();
 });
 
-test("a finding opens its detail and outlines its row", async () => {
+test("a finding opens its detail and marks its row", async () => {
   await setup();
   fireEvent.click(screen.getByRole("button", { name: /A link shows one address/ }));
   expect(await screen.findByRole("heading", { name: /A link shows one address/ })).toBeVisible();
-  const outlined = document.querySelector("tr.outline-2");
-  expect(outlined).toHaveTextContent("hxxps://contoso-hr-portal[.]test/login");
+  const marked = document.querySelector("tr[data-selected]");
+  expect(marked).toHaveTextContent("hxxps://contoso-hr-portal[.]test/login");
 });
 
 test("clean case: nothing flagged", async () => {
   await setup(legitCase.id);
   fireEvent.click(screen.getByRole("button", { name: "Flagged only" }));
   expect(screen.getByText("Nothing flagged in this view.")).toBeVisible();
+});
+
+test.each([
+  ["not_implemented", /not available yet/],
+  ["locked", /key/i],
+  ["internal", /failed|could not/i],
+])("Check URL: %s is explained", async (kind, message) => {
+  const add = vi.spyOn(toast, "add");
+  useVtNoticeStore.setState({ acknowledged: true });
+  mockCommands({
+    ...createDemoBackend({ storage: localStorage, analysisMs: 1 }),
+    checkUrl: () => {
+      throw { kind, detail: "x" };
+    },
+  });
+  await setup();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Check URL hxxps://short[.]example/x7Qp on VirusTotal" }),
+  );
+  await waitFor(() =>
+    expect(add).toHaveBeenCalledWith(
+      expect.objectContaining({ title: expect.stringMatching(message), priority: "high" }),
+    ),
+  );
+});
+
+test("Open in IOCs shows all rows again; another view closes the finding", async () => {
+  await setup();
+  fireEvent.click(screen.getByRole("button", { name: "Flagged only" }));
+  fireEvent.click(screen.getByRole("button", { name: /A link shows one address/ }));
+  fireEvent.click(await screen.findByRole("button", { name: "Open in IOCs" }));
+  expect(screen.getByRole("button", { name: "Flagged only" })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  open(/Domains/);
+  expect(await screen.findByRole("heading", { name: "Findings in Domains" })).toBeVisible();
+});
+
+test("a report that cannot be loaded says so", async () => {
+  mockCommands({
+    ...createDemoBackend({ storage: localStorage, analysisMs: 1 }),
+    getReport: () => {
+      throw { kind: "not_found" };
+    },
+  });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  await renderAt(
+    `/case/${phishingCase.id}/iocs`,
+    <QueryClientProvider client={client}>
+      <IocsPage />
+    </QueryClientProvider>,
+  );
+  expect(await screen.findByRole("alert")).toBeVisible();
 });

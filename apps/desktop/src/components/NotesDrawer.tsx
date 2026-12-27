@@ -1,17 +1,19 @@
-import { NotebookPen } from "lucide-react";
+import { Button } from "minerva-ui-lib/components/button";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "minerva-ui-lib/components/drawer";
+import { Heading } from "minerva-ui-lib/components/heading";
+import { Text } from "minerva-ui-lib/components/text";
+import { NotebookPenIcon } from "minerva-ui-lib/icons";
 import { CaseLabels } from "@/components/CaseLabels";
 import { NoteEditor } from "@/components/NoteEditor";
 import { NoteList } from "@/components/NoteList";
 import { UserVerdictToggle } from "@/components/UserVerdictToggle";
-import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
 import type { Label, Note, UserVerdict } from "@/lib/case-menu";
 import { strings } from "@/lib/strings";
 
@@ -29,63 +31,38 @@ type NotesDrawerProps = {
   onLabels: (labels: Label[]) => void;
 };
 
-/** Top-bar button (with note count) that opens the case's verdict, notes and labels from the right. */
-export function NotesDrawer({
-  userVerdict,
-  onUserVerdict,
-  notes,
-  labels,
-  busy,
-  onAdd,
-  onDelete,
-  onLabels,
-}: NotesDrawerProps) {
-  const count = notes?.length ?? 0;
+/** Button (with note count) that opens the case's verdict, labels and notes from the right. */
+export function NotesDrawer(p: NotesDrawerProps) {
+  const count = p.notes?.length ?? 0;
   return (
-    <Sheet>
-      <SheetTrigger asChild>
-        <Button
-          variant="ghost"
-          className="relative min-h-11 min-w-11"
-          aria-label={count > 0 ? t.openWithCount(count) : t.open}
-          title={t.title}
-        >
-          <NotebookPen aria-hidden />
-          {count > 0 ? (
-            <span
-              aria-hidden
-              className="absolute top-1 right-1 min-w-4 rounded-full bg-primary px-1 text-[10px] text-primary-foreground leading-4"
-            >
-              {count}
-            </span>
-          ) : null}
-        </Button>
-      </SheetTrigger>
-      {/* Floats with an offset from the window edges. */}
-      <SheetContent
-        side="right"
-        className="inset-y-3 right-3 h-auto w-[calc(100%-1.5rem)] gap-0 overflow-hidden rounded-xl border sm:max-w-lg"
-      >
-        <SheetHeader className="border-b">
-          <SheetTitle>{t.title}</SheetTitle>
-          <SheetDescription>{t.hint}</SheetDescription>
-        </SheetHeader>
-        <div className="flex flex-1 flex-col gap-6 overflow-y-auto p-4">
-          <UserVerdictToggle value={userVerdict} onChange={onUserVerdict} />
-          <CaseLabels labels={labels} onChange={onLabels} />
-          <section aria-labelledby="notes-title" className="flex flex-col gap-4">
-            <h3 id="notes-title" className="font-medium text-muted-foreground text-sm">
+    <Drawer swipeDirection="right">
+      <DrawerTrigger render={<Button variant="secondary" />}>
+        <NotebookPenIcon size={16} />
+        {count > 0 ? t.openWithCount(count) : t.open}
+      </DrawerTrigger>
+      <DrawerContent className="max-w-lg">
+        <DrawerHeader>
+          <DrawerTitle>{t.title}</DrawerTitle>
+          <DrawerDescription>{t.hint}</DrawerDescription>
+        </DrawerHeader>
+        <div className="flex flex-col gap-8">
+          <UserVerdictToggle value={p.userVerdict} onChange={p.onUserVerdict} />
+          <CaseLabels labels={p.labels} onChange={p.onLabels} />
+          <section className="flex flex-col gap-4">
+            <Heading level={3} size="lead">
               {t.heading}
-            </h3>
-            <NoteEditor busy={busy} onAdd={onAdd} />
-            {notes ? (
-              <NoteList notes={notes} onDelete={onDelete} />
+            </Heading>
+            <NoteEditor busy={p.busy} onAdd={p.onAdd} />
+            {p.notes ? (
+              <NoteList notes={p.notes} onDelete={p.onDelete} />
             ) : (
-              <p className="text-muted-foreground text-sm">{t.loading}</p>
+              <Text size="label" role="status">
+                {t.loading}
+              </Text>
             )}
           </section>
         </div>
-      </SheetContent>
-    </Sheet>
+      </DrawerContent>
+    </Drawer>
   );
 }

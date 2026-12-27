@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { createAppStore } from "minerva-ui-lib/store";
 import { type Filters, NO_FILTERS } from "./cases";
 
 type InboxState = Filters & {
@@ -7,7 +7,7 @@ type InboxState = Filters & {
 };
 
 /** Filter choices of the home page (UI state only). */
-export const useInboxStore = create<InboxState>((set) => ({
+export const useInboxStore = createAppStore<InboxState>("inbox", (set) => ({
   ...NO_FILTERS,
   setFilter: (key, value) => set({ [key]: value } as Pick<Filters, typeof key>),
   reset: () => set(NO_FILTERS),

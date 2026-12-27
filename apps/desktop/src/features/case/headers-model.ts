@@ -1,11 +1,12 @@
 import type { AuthResults, AuthStatus, ReceivedHop, Severity } from "@/ipc/bindings";
 import { strings } from "@/lib/strings";
+import type { Tone } from "@/lib/tone";
 import type { BodyFinding } from "./body-model";
 
 const t = strings.headers;
 
 /** Colour of a card, cell or dot: finding severities plus neutral blue and grey. */
-export type Tone = Severity | "info" | "neutral";
+export type { Tone };
 
 /** One header field as `get_headers` returns it (original order, duplicates kept). */
 export type HeaderField = {
@@ -569,4 +570,27 @@ export function lookFor(
     result: scanner.verdict ?? (scanner.present ? t.notFlagged : t.noScanners),
   });
   return items;
+}
+
+/** Rows of the header table on one page. */
+export const HEADERS_PER_PAGE = 200;
+
+/** The page to show for `?page=`; anything that is not one of `pages` is the first. */
+export function pageNumber(value: unknown, pages: number): number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= pages
+    ? value
+    : 1;
+}
+
+/** First, last and the pages around `page`; `null` stands for the ones left out. */
+export function pageList(page: number, pages: number): (number | null)[] {
+  const out: (number | null)[] = [];
+  let last = 0;
+  for (let n = 1; n <= pages; n += 1) {
+    if (n !== 1 && n !== pages && Math.abs(n - page) > 1) continue;
+    if (n - last > 1) out.push(null);
+    out.push(n);
+    last = n;
+  }
+  return out;
 }

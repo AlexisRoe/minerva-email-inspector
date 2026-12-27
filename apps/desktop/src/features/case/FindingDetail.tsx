@@ -1,62 +1,65 @@
-import { ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "minerva-ui-lib/components/button";
+import { CopyButton } from "minerva-ui-lib/components/copy-button";
+import {
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
+} from "minerva-ui-lib/components/description-list";
+import { Heading } from "minerva-ui-lib/components/heading";
+import { Text } from "minerva-ui-lib/components/text";
+import { ArrowLeftIcon } from "minerva-ui-lib/icons";
+import { UntrustedText } from "minerva-ui-lib/security";
+import { FindingMarker } from "@/components/custom/FindingMarker";
+import { ToneBadge } from "@/components/ToneBadge";
 import { strings } from "@/lib/strings";
-import { cn } from "@/lib/utils";
 import type { BodyFinding, CaseSection } from "./body-model";
-import { FindingBadge } from "./FindingBadge";
+
+const t = strings.body;
 
 type FindingDetailProps = {
   finding: BodyFinding;
   onBack: () => void;
   onOpenIn: (section: CaseSection) => void;
-  onCopy: (text: string) => void;
 };
 
-const SEVERITY_TEXT = { risk: "text-risk", caution: "text-caution", verified: "text-verified" };
-
-/** Detail card: evidence (defanged indicators), why it matters, where to look next. */
-export function FindingDetail({ finding: f, onBack, onOpenIn, onCopy }: FindingDetailProps) {
-  const t = strings.body;
+/** One finding: evidence (defanged indicators), why it matters, where to look next. */
+export function FindingDetail({ finding: f, onBack, onOpenIn }: FindingDetailProps) {
+  const { openIn, copyText } = f;
   return (
-    <section aria-labelledby="finding-title">
-      <Button variant="ghost" size="sm" className="-ml-2" onClick={onBack}>
-        <ArrowLeft aria-hidden="true" />
+    <section aria-labelledby="finding-title" className="flex flex-col items-start gap-4">
+      <Button variant="ghost" className="-ml-4" onClick={onBack}>
+        <ArrowLeftIcon size={16} />
         {t.allFindings}
       </Button>
-      <div className="mt-4 flex items-start gap-3">
-        <FindingBadge n={f.n} severity={f.severity} summary={f.summary} />
-        <div>
-          <p className={cn("font-medium text-sm", SEVERITY_TEXT[f.severity])}>
-            {t.severity[f.severity]}
-          </p>
-          <h3 id="finding-title" className="font-semibold text-lg leading-snug">
-            {f.summary}
-          </h3>
-        </div>
-      </div>
+      <span className="flex items-center gap-2.5">
+        <FindingMarker n={f.n} severity={f.severity} />
+        <ToneBadge tone={f.severity}>{strings.tone[f.severity]}</ToneBadge>
+      </span>
+      <Heading level={3} size="lead" id="finding-title">
+        <UntrustedText text={f.summary} />
+      </Heading>
       {f.evidence.length > 0 ? (
-        <dl aria-label={t.evidence} className="mt-4 divide-y border-y text-sm">
+        <DescriptionList aria-label={t.evidence} className="w-full">
           {f.evidence.map((row) => (
-            <div key={`${row.label}:${row.value}`} className="grid grid-cols-[7rem_1fr] gap-3 py-2">
-              <dt className="text-muted-foreground">{row.label}</dt>
-              <dd className="break-all font-mono">{row.value}</dd>
-            </div>
+            <DescriptionItem key={`${row.label}:${row.value}`}>
+              <DescriptionTerm>{row.label}</DescriptionTerm>
+              <DescriptionDetails className="font-mono">
+                <UntrustedText text={row.value} maxLength={2048} />
+              </DescriptionDetails>
+            </DescriptionItem>
           ))}
-        </dl>
+        </DescriptionList>
       ) : null}
-      <p className="mt-4 rounded-lg bg-muted p-4 text-sm">
+      <Text size="label">
         <strong>{t.whyItMatters}</strong> {f.why}
-      </p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {f.openIn ? (
-          <Button onClick={() => f.openIn && onOpenIn(f.openIn)}>{t.openIn[f.openIn]}</Button>
-        ) : null}
-        {f.copyText ? (
-          <Button variant="outline" onClick={() => f.copyText && onCopy(f.copyText)}>
-            {t.copyDefanged}
-          </Button>
-        ) : null}
-      </div>
+      </Text>
+      {openIn ? (
+        <Button variant="secondary" onClick={() => onOpenIn(openIn)}>
+          {t.openIn[openIn]}
+        </Button>
+      ) : null}
+      {copyText ? <CopyButton value={copyText}>{t.copyDefanged}</CopyButton> : null}
     </section>
   );
 }

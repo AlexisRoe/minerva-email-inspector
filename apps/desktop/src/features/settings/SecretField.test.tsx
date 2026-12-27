@@ -1,15 +1,14 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
+import { renderUi } from "@/test-utils";
 import { SecretField } from "./SecretField";
 import { vtKeySchema } from "./schemas";
 
 function setup(onSubmit: (s: string) => Promise<unknown>) {
-  render(
+  renderUi(
     <SecretField
-      id="k"
       label="API key"
       hint="Write-only"
-      placeholder="Paste"
       submitLabel="Store key"
       schema={vtKeySchema}
       onSubmit={onSubmit}
@@ -41,6 +40,6 @@ test("invalid secret: error shown, nothing submitted", async () => {
   const input = setup(onSubmit);
   fireEvent.change(input, { target: { value: "has space" } });
   fireEvent.click(screen.getByRole("button", { name: "Store key" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("Letters and digits only");
+  expect(await screen.findByText(/Letters and digits only/)).toBeVisible();
   expect(onSubmit).not.toHaveBeenCalled();
 });

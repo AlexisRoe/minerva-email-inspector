@@ -1,11 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { toast } from "sonner";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { toast } from "minerva-ui-lib/components/toast";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { legitCase, phishingCase } from "@/demo";
 import { createDemoBackend } from "@/demo/backend";
 import { mockCommands } from "@/ipc/bindings";
-import { renderAt } from "@/test-utils";
+import { pickOption, renderAt } from "@/test-utils";
 import { AttachmentsPage } from "./AttachmentsPage";
 
 const ATT = phishingCase.report.report.document.attachments[0];
@@ -45,31 +45,40 @@ test("card: claimed vs actual type, disguised flag, size, hash, reputation place
   expect(c.getByText(ATT?.sha256 as string)).toBeVisible();
   expect(c.getByText("Not checked")).toBeVisible();
   const look = screen.getByRole("region", { name: "What to look for" });
-  expect(look).toHaveTextContent(/matches the name\.\s*:\s*PDF is HTML/);
-  expect(look).toHaveTextContent(/No double extensions\.\s*:\s*\.pdf\.html/);
+  expect(look).toHaveTextContent(/matches the name\.\s*PDF is HTML/);
+  expect(look).toHaveTextContent(/No double extensions\.\s*\.pdf\.html/);
 });
 
-test("filter tabs: All and one tab per attachment", async () => {
+test("one attachment needs no filter; several can be shown one by one", async () => {
   await setup();
-  const strip = screen.getByRole("tablist", { name: "Show attachments" });
-  const all = within(strip).getByRole("tab", { name: /All\s*1/ });
-  expect(all).toHaveAttribute("aria-selected", "true");
-  const tab = within(strip).getByRole("tab", { name: new RegExp(NAME) });
-  fireEvent.mouseDown(tab);
-  expect(tab).toHaveAttribute("aria-selected", "true");
-  expect(card()).toBeVisible();
+  expect(screen.queryByRole("combobox", { name: "Show attachments" })).toBeNull();
+  cleanup();
+
+  const base = createDemoBackend({ storage: localStorage, analysisMs: 1 });
+  mockCommands({
+    ...base,
+    getReport: async (args: { id: string }) => {
+      const stored = structuredClone(await base.getReport(args));
+      const { attachments } = stored.report.document;
+      const [first] = attachments;
+      if (first) attachments.push({ ...first, id: "second", filename: "second.txt" });
+      return stored;
+    },
+  });
+  await setup();
+  expect(screen.getAllByRole("article")).toHaveLength(2);
+  await pickOption("Show attachments", "second.txt");
+  await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(1));
+  expect(screen.getByRole("article", { name: "second.txt" })).toBeVisible();
 });
 
-test("finding opens its detail and outlines the attachment", async () => {
+test("finding opens its detail and marks the attachment", async () => {
   await setup();
   fireEvent.click(screen.getByRole("button", { name: /looks like a PDF but is a web page/ }));
   expect(screen.getByRole("heading", { name: /looks like a PDF/ })).toBeVisible();
-  expect(card().className).toContain("outline-2");
+  expect(within(card()).getByText("Selected finding")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Open in Attachments" }));
-  expect(screen.getByRole("tab", { name: new RegExp(NAME) })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
+  expect(card()).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "All findings" }));
   expect(screen.getByRole("heading", { name: "Findings in Attachments" })).toBeVisible();
 });
@@ -81,18 +90,21 @@ test("Copy hash copies the SHA-256", async () => {
 });
 
 test("Save in password-protected .zip reports the password", async () => {
-  const success = vi.spyOn(toast, "success");
+  const add = vi.spyOn(toast, "add");
   await setup();
   fireEvent.click(within(card()).getByRole("button", { name: "Save in password-protected .zip" }));
   await waitFor(() =>
-    expect(success).toHaveBeenCalledWith("Saved as a password-protected .zip", {
-      description: expect.stringContaining("Password: infected"),
-    }),
+    expect(add).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "Saved as a password-protected .zip",
+        description: expect.stringContaining("Password: infected"),
+      }),
+    ),
   );
 });
 
 test("Save failure from the core shows a toast", async () => {
-  const error = vi.spyOn(toast, "error");
+  const add = vi.spyOn(toast, "add");
   mockCommands({
     ...createDemoBackend({ storage: localStorage, analysisMs: 1 }),
     saveAttachmentZip: () => {
@@ -102,38 +114,29 @@ test("Save failure from the core shows a toast", async () => {
   await setup();
   fireEvent.click(within(card()).getByRole("button", { name: "Save in password-protected .zip" }));
   await waitFor(() =>
-    expect(error).toHaveBeenCalledWith("Saving attachments is not available yet"),
+    expect(add).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Saving attachments is not available yet" }),
+    ),
   );
 });
 
-test("hex dialog: preformatted rows, signature mark, pages", async () => {
-  // jsdom has no layout: a 480 px viewport and 24 px rows.
-  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(480);
-  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(24);
+test("hex dialog: bytes page by page, and where the signature is", async () => {
   await setup();
   fireEvent.click(within(card()).getByRole("button", { name: "Inspect contents" }));
-  const dialog = await screen.findByRole("dialog", { name: `Contents of ${NAME}` });
+  const dialog = await screen.findByRole("dialog", { name: "File contents" });
   const d = within(dialog);
-  await d.findByText("00000000");
-  const size = ATT?.size as number;
-  expect(d.getByText(`Bytes 1–4,096 of ${size.toLocaleString("en-GB")}`)).toBeVisible();
-  expect(d.getByText("Page 1 of 2")).toBeVisible();
-  expect(d.getAllByTitle("file signature")[0]).toHaveTextContent("3c 68 74 6d 6c");
-  expect(d.getByRole("button", { name: /Previous page/ })).toBeDisabled();
-  // Virtualised: only a window of the 256-row page is in the DOM.
-  expect(d.getAllByRole("row").length).toBeLessThan(100);
-
-  fireEvent.click(d.getByRole("button", { name: /Next page/ }));
-  await d.findByText("00001000");
-  expect(d.getByText("Page 2 of 2")).toBeVisible();
-  expect(d.getByRole("button", { name: /Next page/ })).toBeDisabled();
-  expect(d.queryByTitle("file signature")).toBeNull();
+  expect(await d.findByRole("region", { name: new RegExp(NAME) })).toBeVisible();
+  expect(await d.findByText("00000000")).toBeVisible();
+  expect(await d.findByText(/^Bytes \d+ to \d+ are the file signature/)).toBeVisible();
+  fireEvent.click(d.getByRole("button", { name: "Go to next page" }));
+  expect(await d.findByText("00000100")).toBeVisible();
+  expect(d.queryByText("00000000")).toBeNull();
 
   fireEvent.keyDown(dialog, { key: "Escape" });
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
 
-test("hex dialog shows the core's error", async () => {
+test("hex dialog says when the bytes cannot be loaded", async () => {
   mockCommands({
     ...createDemoBackend({ storage: localStorage, analysisMs: 1 }),
     getHex: () => {
@@ -142,15 +145,14 @@ test("hex dialog shows the core's error", async () => {
   });
   await setup();
   fireEvent.click(within(card()).getByRole("button", { name: "Inspect contents" }));
-  const dialog = await screen.findByRole("dialog");
-  expect(await within(dialog).findByRole("alert")).toHaveTextContent(
-    "The byte view is not available yet",
-  );
+  const d = within(await screen.findByRole("dialog"));
+  expect((await d.findAllByText("These bytes could not be loaded."))[0]).toBeVisible();
+  expect(d.getByRole("button", { name: "Try again" })).toBeVisible();
 });
 
 test("an email without attachments says so", async () => {
   await setup(legitCase.id);
   expect(screen.getByText("This email has no attachments.")).toBeVisible();
-  expect(screen.queryByRole("list", { name: "Show attachments" })).toBeNull();
+  expect(screen.queryByRole("combobox", { name: "Show attachments" })).toBeNull();
   expect(screen.queryByRole("region", { name: "What to look for" })).toBeNull();
 });

@@ -207,7 +207,7 @@ Every choice is mainstream, actively maintained and works on all four targets; v
 | Build                     | [Vite 8](https://vite.dev/blog/announcing-vite8) (Rolldown) + `@vitejs/plugin-react` v6 | Babel-free; Compiler via `reactCompilerPreset`                                 |
 | Routing / data            | TanStack Router + TanStack Query                                                        | Query wraps the generated command functions; no HTTP layer                     |
 | State                     | Zustand (UI state only)                                                                 | Data lives in the Query cache                                                  |
-| Styling / components      | Tailwind CSS 4 + shadcn/ui (Radix primitives)                                           | Touch-friendly sizing for iPad                                                 |
+| Styling / components      | `minerva-ui-lib` (Tailwind CSS 4, Base UI)                                              | Shared by all Minerva apps, see ADR 0017                                       |
 | Forms / validation        | React Hook Form + Zod                                                                   | Zod validates user input only; IPC payloads are typed and re-validated in Rust |
 | Email rendering           | Sandboxed `iframe` + DOMPurify as a second layer                                        | Sanitised HTML arrives from the engine                                         |
 | Lint / format             | Biome 2                                                                                 | Includes the React hooks rules                                                 |

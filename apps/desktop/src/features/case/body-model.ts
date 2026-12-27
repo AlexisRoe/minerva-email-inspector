@@ -263,11 +263,14 @@ export function buildBodyModel(report: Report, safeHtml: string): BodyModel {
   };
 }
 
-/** Colours inside the frame: the frame has no access to the app's CSS variables. */
+/**
+ * Colours inside the frame, which cannot read the app's CSS variables: the light values of
+ * `suspicious`, `warning` and `foreground` of minerva-ui-lib. `verified` has no state colour.
+ */
 const FRAME_COLOURS: Record<Severity, { soft: string; strong: string; text: string }> = {
-  risk: { soft: "#fde2e2", strong: "#c62828", text: "#ffffff" },
-  caution: { soft: "#fdf3c4", strong: "#eab308", text: "#1f2937" },
-  verified: { soft: "#dcfce7", strong: "#15803d", text: "#ffffff" },
+  risk: { soft: "#f1e8fd", strong: "#6b21c8", text: "#ffffff" },
+  caution: { soft: "#fff4d6", strong: "#ffc53d", text: "#000000" },
+  verified: { soft: "#f2f2f2", strong: "#000000", text: "#ffffff" },
 };
 
 /**
@@ -285,10 +288,10 @@ export function withHighlights(
     const s = f.placement.selector;
     const c = FRAME_COLOURS[f.severity];
     const out = [
-      `${s}{background:${c.soft};border-radius:4px;padding:0 3px}`,
-      `${s}::after{content:"${f.n}";display:inline-block;margin-left:4px;min-width:1.3em;border-radius:999px;background:${c.strong};color:${c.text};font:600 11px/1.5 system-ui,sans-serif;text-align:center;vertical-align:middle}`,
+      `${s}{background:${c.soft};padding:0 3px}`,
+      `${s}::after{content:"${f.n}";display:inline-block;margin-left:4px;min-width:1.3em;background:${c.strong};color:${c.text};font:600 11px/1.5 system-ui,sans-serif;text-align:center;vertical-align:middle}`,
     ];
-    if (f.n === selected) out.push(`${s}{outline:2px solid #2563eb;outline-offset:2px}`);
+    if (f.n === selected) out.push(`${s}{outline:2px solid #000000;outline-offset:2px}`);
     return out;
   });
   const base = "body{font:15px/1.6 system-ui,sans-serif;color:#111827;margin:24px}";

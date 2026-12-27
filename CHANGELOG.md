@@ -6,6 +6,32 @@ also the text of its GitHub release, are in [`docs/releases/`](docs/releases/).
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-27
+
+New look: the whole UI is built from `minerva-ui-lib`, the shared library of the Minerva suite.
+Full notes: [docs/releases/v0.16.0.md](docs/releases/v0.16.0.md).
+
+### Added
+
+- Hidden and direction-changing characters in email text (subject, headers, file names, links) are shown as
+  markers instead of being applied.
+- Hex view: go to an offset, select bytes, 256 bytes per page. Plain text and source with line numbers.
+- "All headers": the page is in the address (`?page=`) from 200 rows on.
+- Biome refuses `lucide-react`, `@base-ui/react`, `radix-ui` and `sonner` outside `src/components/custom/`.
+
+### Changed
+
+- Sidebar instead of top bar, case tabs and logo menu. The open case shows its sections with counts and risks.
+- Case header on every case page: verdict, case number, subject, message details, estimated risk, actions, notes.
+- Verdict colours: risk violet, caution amber, verified without colour, also inside the email view
+  ([ADR 0017](docs/adr/0017-minerva-ui-lib.md)).
+- Case labels show their colour as a word. Images on the IOCs page are a table.
+- The header group stands under the field name. The saved theme choice starts once from "System".
+
+### Removed
+
+- shadcn/ui, Radix, sonner, the row virtualiser and `just ui-add`: 75 packages fewer in the lockfile.
+
 ## [0.15.0] - 2026-12-27
 
 Email Analyser is now **Email Inspector**, part of the Minerva cybersecurity suite.
@@ -441,7 +467,8 @@ features yet. Full notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
   Semgrep, CodeQL, osv-scanner, gitleaks, zizmor; release workflow with SBOMs, checksums and attestations.
 - Documentation: ADRs 0001–0011, threat model, privacy notes, development setup, build guide.
 
-[Unreleased]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/AlexisRoe/minerva-email-inspector/compare/v0.12.0...v0.13.0

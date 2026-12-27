@@ -1,18 +1,20 @@
-import { SubBar } from "@/components/SubBar";
-import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { useLocation } from "@tanstack/react-router";
+import { Heading } from "minerva-ui-lib/components/heading";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "minerva-ui-lib/components/tabs";
+import { Text } from "minerva-ui-lib/components/text";
+import { ChoiceGroup } from "@/components/ChoiceGroup";
+import { ErrorAlert } from "@/components/ErrorAlert";
 import { useDemoMode } from "@/hooks/use-demo-mode";
 import { useTheme } from "@/hooks/use-theme";
 import { strings } from "@/lib/strings";
 import { AboutSection } from "./AboutSection";
-import { AppearanceSection } from "./AppearanceSection";
-import { DemoCard } from "./DemoCard";
 import { EraseSection } from "./EraseSection";
 import { HeaderGroupsSection } from "./HeaderGroupsSection";
 import { MailProvidersCard } from "./MailProvidersCard";
 import { PrivacySection } from "./PrivacySection";
-import { SECTIONS, SettingsNav } from "./SettingsNav";
 import { SettingsSection } from "./SettingsSection";
 import { SiemCard } from "./SiemCard";
+import { SwitchRow } from "./SwitchRow";
 import { useAbout } from "./use-about";
 import { useMailProviders, useSiem, useVirusTotal } from "./use-integrations";
 import { useErase, useHeaderGroups, usePrivacy } from "./use-privacy";
@@ -20,7 +22,26 @@ import { VirusTotalCard } from "./VirusTotalCard";
 
 const t = strings.settings;
 
+const THEME = {
+  light: strings.theme.light,
+  dark: strings.theme.dark,
+  system: strings.theme.system,
+};
+
+const SECTIONS = [
+  ["appearance", t.appearance],
+  ["integrations", t.integrations],
+  ["privacy", t.privacy.title],
+  ["erase", t.erase.title],
+  ["header-groups", t.groups.title],
+  ["demo", t.demoTitle],
+  ["about", t.about.title],
+] as const;
+
+/** All settings, one tab per section. `#integrations` in the address opens that one. */
 export function SettingsPage() {
+  const hash = useLocation({ select: (l) => l.hash });
+  const first = SECTIONS.find(([id]) => id === hash) ?? SECTIONS[0];
   const { theme, setTheme } = useTheme();
   const vt = useVirusTotal();
   const mail = useMailProviders();
@@ -31,18 +52,31 @@ export function SettingsPage() {
   const about = useAbout();
   const demo = useDemoMode();
   return (
-    <Tabs defaultValue={SECTIONS[0][0]} className="gap-0">
-      <SubBar>
-        <SettingsNav />
-      </SubBar>
-      <h2 className="sr-only">{t.title}</h2>
-      <div className="pt-6">
+    <>
+      <Heading level={1} size="h3">
+        {t.title}
+      </Heading>
+      <Tabs defaultValue={first[0]}>
+        <TabsList variant="line" aria-label={t.sections}>
+          {SECTIONS.map(([id, label]) => (
+            <TabsTrigger key={id} value={id}>
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
         <TabsContent value="appearance">
-          <AppearanceSection theme={theme} onChange={setTheme} />
+          <SettingsSection id="appearance" title={t.appearance} hint={t.appearanceHint}>
+            <ChoiceGroup
+              label={strings.theme.label}
+              value={theme}
+              options={THEME}
+              onChange={setTheme}
+            />
+          </SettingsSection>
         </TabsContent>
         <TabsContent value="integrations">
           <SettingsSection id="integrations" title={t.integrations}>
-            <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-2 2xl:grid-cols-3">
+            <div className="grid items-start gap-6 xl:grid-cols-2">
               <VirusTotalCard
                 keyHint={vt.keyHint}
                 autoHash={vt.autoHash}
@@ -70,7 +104,9 @@ export function SettingsPage() {
         </TabsContent>
         <TabsContent value="privacy">
           <SettingsSection id="privacy" title={t.privacy.title} hint={t.privacy.hint}>
-            {privacy.values ? (
+            {privacy.loadFailed ? (
+              <ErrorAlert title={t.loadFailed} />
+            ) : privacy.values ? (
               <PrivacySection
                 key={JSON.stringify(privacy.values)}
                 values={privacy.values}
@@ -79,9 +115,7 @@ export function SettingsPage() {
                 onExport={privacy.exportData}
               />
             ) : (
-              <p className="text-muted-foreground text-sm">
-                {privacy.loadFailed ? t.loadFailed : t.loading}
-              </p>
+              <Text role="status">{t.loading}</Text>
             )}
           </SettingsSection>
         </TabsContent>
@@ -110,15 +144,25 @@ export function SettingsPage() {
         </TabsContent>
         <TabsContent value="demo">
           <SettingsSection id="demo" title={t.demoTitle}>
-            <DemoCard enabled={demo.enabled} locked={demo.locked} onChange={demo.setEnabled} />
+            <div className="max-w-xl">
+              <SwitchRow
+                label={t.demoLabel}
+                description={
+                  demo.locked ? `${t.demoDescription} ${t.demoLocked}` : t.demoDescription
+                }
+                checked={demo.enabled}
+                disabled={demo.locked}
+                onChange={demo.setEnabled}
+              />
+            </div>
           </SettingsSection>
         </TabsContent>
         <TabsContent value="about">
-          <SettingsSection id="about" title={t.about.title}>
+          <SettingsSection id="about" title={t.about.title} hint={t.about.local}>
             <AboutSection info={about} />
           </SettingsSection>
         </TabsContent>
-      </div>
-    </Tabs>
+      </Tabs>
+    </>
   );
 }

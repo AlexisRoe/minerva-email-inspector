@@ -1,14 +1,4 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ReactNode } from "react";
-
-/** Fresh Query client per test: no retries, no shared cache. */
-export function queryWrapper() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
-  );
-}
-
 import {
   createMemoryHistory,
   createRootRoute,
@@ -17,7 +7,34 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { MinervaProviders } from "minerva-ui-lib/app";
+import { createI18n } from "minerva-ui-lib/i18n";
+import type { ReactNode } from "react";
+
+const i18n = createI18n({ languages: ["en"], fallback: "en" });
+
+/** The library's texts, tooltips and toasts, as in `app/App.tsx`. Errors reach the test. */
+export function UiWrapper({ children }: { children: ReactNode }) {
+  return (
+    <MinervaProviders i18n={i18n} errorBoundary={false}>
+      {children}
+    </MinervaProviders>
+  );
+}
+
+/** Renders `ui` inside the library's providers. */
+export const renderUi = (ui: ReactNode) => render(ui, { wrapper: UiWrapper });
+
+/** Fresh Query client per test: no retries, no shared cache. */
+export function queryWrapper() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return ({ children }: { children: ReactNode }) => (
+    <UiWrapper>
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    </UiWrapper>
+  );
+}
 
 /** Renders `ui` at `path` inside a memory router with the shell's route paths (empty pages). */
 export async function renderAt(path: string, ui: ReactNode) {
@@ -44,18 +61,18 @@ export async function renderAt(path: string, ui: ReactNode) {
     routeTree: rootRoute.addChildren(routes),
     history: createMemoryHistory({ initialEntries: [path] }),
   });
-  render(<RouterProvider router={router} />);
+  renderUi(<RouterProvider router={router} />);
   await router.load();
   return router;
 }
 
-/** jsdom has no `matchMedia`; `dark` sets the OS preference. */
+/** jsdom has no `matchMedia`; `dark` sets the OS preference. The window counts as wide. */
 export function mockMatchMedia(dark: boolean) {
   const listeners = new Set<() => void>();
   const state = { dark };
   window.matchMedia = ((query: string) => ({
     get matches() {
-      return state.dark && query.includes("dark");
+      return query.includes("min-width") || (state.dark && query.includes("dark"));
     },
     media: query,
     addEventListener: (_: string, l: () => void) => listeners.add(l),
@@ -67,4 +84,12 @@ export function mockMatchMedia(dark: boolean) {
       for (const l of listeners) l();
     },
   };
+}
+
+/** Opens a library `Select` and takes one option, which has to be highlighted first. */
+export async function pickOption(select: string, option: string) {
+  fireEvent.click(screen.getByRole("combobox", { name: select }));
+  const item = await screen.findByRole("option", { name: option });
+  fireEvent.mouseMove(item);
+  fireEvent.click(item);
 }

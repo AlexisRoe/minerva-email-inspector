@@ -1,10 +1,25 @@
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "minerva-ui-lib/components/badge";
+import { Button } from "minerva-ui-lib/components/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "minerva-ui-lib/components/card";
+import { CopyButton } from "minerva-ui-lib/components/copy-button";
+import {
+  DescriptionDetails,
+  DescriptionItem,
+  DescriptionList,
+  DescriptionTerm,
+} from "minerva-ui-lib/components/description-list";
+import { UntrustedText } from "minerva-ui-lib/security";
+import { ToneBadge } from "@/components/ToneBadge";
 import { strings } from "@/lib/strings";
-import { cn } from "@/lib/utils";
+import type { Tone } from "@/lib/tone";
 import type { AttachmentCard, ReputationBadge, TypeCheck } from "./attachments-model";
-import type { Tone } from "./headers-model";
-import { TONE_SOFT, TONE_TEXT } from "./tone";
 
 const t = strings.attachments;
 
@@ -21,90 +36,74 @@ const CHECK_TEXT: Record<TypeCheck, string> = {
 
 type AttachmentItemProps = {
   card: AttachmentCard;
-  /** Outlined: the selected finding points at it. */
+  /** The selected finding points at it. */
   focused: boolean;
   saving: boolean;
   onInspect: () => void;
   onSave: () => void;
-  onCopyHash: () => void;
 };
 
-/** One attachment: declared vs. sniffed type, hash, actions. Name and types are plain text. */
+/** One attachment: declared vs. sniffed type, hash, actions. Name and types are hostile text. */
 export function AttachmentItem({
   card: c,
   focused,
   saving,
   onInspect,
   onSave,
-  onCopyHash,
 }: AttachmentItemProps) {
-  const tone = CHECK_TONE[c.check];
   const titleId = `attachment-${c.index}`;
+  const rows = [
+    [t.claims, c.claimed],
+    [t.actually, c.actual],
+    [t.shownAs, c.shownAs],
+    [t.size, c.sizeText],
+    [t.sha256, c.sha256],
+  ] as const;
   return (
-    <article
-      aria-labelledby={titleId}
-      className={cn(
-        "rounded-xl border bg-card p-6",
-        focused && "outline-2 outline-ring -outline-offset-2",
-      )}
-    >
-      <div className="flex flex-wrap items-baseline gap-3">
-        <h3
-          id={titleId}
-          className={cn("wrap-anywhere rounded px-1.5 font-mono text-lg", TONE_SOFT[tone])}
-        >
-          {c.name}
-        </h3>
-        <span className={cn("font-medium text-sm", TONE_TEXT[tone])}>{CHECK_TEXT[c.check]}</span>
-        <Reputation badge={c.reputation} />
-      </div>
-      <dl className="mt-4 grid grid-cols-[8rem_minmax(0,1fr)] gap-x-4 gap-y-2">
-        <dt className="text-muted-foreground">{t.claims}</dt>
-        <dd className="wrap-anywhere font-mono">{c.claimed}</dd>
-        <dt className="text-muted-foreground">{t.actually}</dt>
-        <dd className={cn("wrap-anywhere font-mono", c.check !== "unchecked" && TONE_TEXT[tone])}>
-          {c.actual}
-        </dd>
-        <dt className="text-muted-foreground">{t.shownAs}</dt>
-        <dd className="wrap-anywhere font-mono">{c.shownAs}</dd>
-        <dt className="text-muted-foreground">{t.size}</dt>
-        <dd className="font-mono">{c.sizeText}</dd>
-        <dt className="text-muted-foreground">{t.sha256}</dt>
-        <dd className="break-all font-mono">{c.sha256}</dd>
-      </dl>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Button variant="outline" onClick={onInspect}>
+    <Card role="article" aria-labelledby={titleId}>
+      <CardHeader>
+        <CardTitle render={(props) => <h3 {...props} id={titleId} />} className="wrap-anywhere">
+          <UntrustedText text={c.name} />
+        </CardTitle>
+        <CardAction className="flex flex-wrap justify-end gap-2">
+          {focused ? <Badge>{t.selected}</Badge> : null}
+          <ToneBadge tone={CHECK_TONE[c.check]}>{CHECK_TEXT[c.check]}</ToneBadge>
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        <DescriptionList>
+          {rows.map(([label, value]) => (
+            <DescriptionItem key={label}>
+              <DescriptionTerm>{label}</DescriptionTerm>
+              <DescriptionDetails>
+                <UntrustedText text={value} />
+              </DescriptionDetails>
+            </DescriptionItem>
+          ))}
+          <DescriptionItem>
+            <DescriptionTerm>{t.reputation}</DescriptionTerm>
+            <DescriptionDetails>
+              <Reputation badge={c.reputation} />
+            </DescriptionDetails>
+          </DescriptionItem>
+        </DescriptionList>
+      </CardContent>
+      <CardFooter className="flex flex-wrap gap-2.5">
+        <Button variant="secondary" onClick={onInspect}>
           {t.inspect}
         </Button>
-        <Button variant="outline" onClick={onSave} disabled={saving}>
+        <Button variant="secondary" onClick={onSave} disabled={saving}>
           {t.saveZip}
         </Button>
-        <Button variant="outline" onClick={onCopyHash}>
-          {t.copyHash}
-        </Button>
-      </div>
-    </article>
+        <CopyButton value={c.sha256}>{t.copyHash}</CopyButton>
+      </CardFooter>
+    </Card>
   );
 }
 
-/** Placeholder until hash lookups land: shows a stored VirusTotal result, else "Not checked". */
+/** A stored VirusTotal result, else "Not checked". */
 function Reputation({ badge }: { badge: ReputationBadge }) {
-  const text =
-    badge.state === "flagged"
-      ? t.repFlagged(badge.malicious, badge.suspicious)
-      : badge.state === "clean"
-        ? t.repClean
-        : t.repUnchecked;
-  return (
-    <Badge
-      variant="outline"
-      className={cn(
-        badge.state === "flagged" && "border-risk text-risk",
-        badge.state === "clean" && "border-verified text-verified",
-      )}
-    >
-      <span className="sr-only">{t.reputation}: </span>
-      {text}
-    </Badge>
-  );
+  if (badge.state === "unchecked") return t.repUnchecked;
+  if (badge.state === "clean") return t.repClean;
+  return <ToneBadge tone="risk">{t.repFlagged(badge.malicious, badge.suspicious)}</ToneBadge>;
 }

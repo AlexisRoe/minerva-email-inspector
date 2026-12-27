@@ -11,6 +11,8 @@ import {
   type HeaderField,
   type HeaderFilter,
   lookFor,
+  pageList,
+  pageNumber,
   parsePatterns,
   routeHops,
   tableRows,
@@ -366,4 +368,15 @@ test("glob and domain edge cases", () => {
     lookFor([h("From", "undisclosed-recipients:;")], [], null, { present: false, verdict: null })[0]
       ?.id,
   ).toBe("auth");
+});
+
+test("page number: only whole pages that exist", () => {
+  expect(pageNumber(2, 3)).toBe(2);
+  for (const bad of [undefined, 0, -1, 4, 1.5, "2", Number.NaN]) expect(pageNumber(bad, 3)).toBe(1);
+});
+
+test("page list: first, last and neighbours, gaps as null", () => {
+  expect(pageList(1, 1)).toEqual([1]);
+  expect(pageList(2, 3)).toEqual([1, 2, 3]);
+  expect(pageList(5, 9)).toEqual([1, null, 4, 5, 6, null, 9]);
 });

@@ -1,12 +1,13 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
+import { renderUi } from "@/test-utils";
 import { HeaderGroupsSection } from "./HeaderGroupsSection";
 
 const GROUPS = [{ name: "Routing", headers: ["Received", "X-Originating-IP"] }];
 
 test("edits, adds and removes groups; saves header lists", async () => {
   const onSave = vi.fn().mockResolvedValue(true);
-  render(<HeaderGroupsSection groups={GROUPS} onSave={onSave} />);
+  renderUi(<HeaderGroupsSection groups={GROUPS} onSave={onSave} />);
   expect(screen.getByLabelText("Header names")).toHaveValue("Received\nX-Originating-IP");
   fireEvent.click(screen.getByRole("button", { name: "Add group" }));
   const names = screen.getAllByLabelText("Group name");
@@ -23,7 +24,7 @@ test("edits, adds and removes groups; saves header lists", async () => {
 
 test("invalid header name: error, not saved", async () => {
   const onSave = vi.fn();
-  render(<HeaderGroupsSection groups={GROUPS} onSave={onSave} />);
+  renderUi(<HeaderGroupsSection groups={GROUPS} onSave={onSave} />);
   fireEvent.change(screen.getByLabelText("Header names"), { target: { value: "Bad Header:" } });
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   expect(await screen.findByText(/Header names only/)).toBeVisible();

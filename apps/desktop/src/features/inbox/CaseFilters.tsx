@@ -1,14 +1,13 @@
-import { Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "minerva-ui-lib/components/button";
+import { SearchField } from "minerva-ui-lib/components/search-field";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+} from "minerva-ui-lib/components/select";
+import { ToggleGroup, ToggleGroupItem } from "minerva-ui-lib/components/toggle-group";
 import { strings } from "@/lib/strings";
 import { ANY_LABEL, type DateFilter, type Filters, type VerdictFilter } from "./cases";
 
@@ -34,62 +33,78 @@ const DATES: readonly { value: DateFilter; label: string }[] = [
   { value: "30d", label: f.date30 },
 ];
 
+type ChoiceProps<V extends string> = {
+  label: string;
+  value: V;
+  items: readonly { value: V; label: string }[];
+  onChange: (value: V) => void;
+};
+
+function Choice<V extends string>({ label, value, items, onChange }: ChoiceProps<V>) {
+  return (
+    <Select
+      items={items}
+      value={value}
+      onValueChange={(v) => {
+        const next = items.find((i) => i.value === v);
+        if (next) onChange(next.value);
+      }}
+    >
+      <SelectTrigger aria-label={label} className="w-40">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {items.map((i) => (
+          <SelectItem key={i.value} value={i.value}>
+            {i.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
 /** Search plus verdict, label and date filters. Controlled. */
 export function CaseFilters({ filters, labels, active, onChange, onReset }: CaseFiltersProps) {
   return (
-    <search aria-label={f.label} className="flex flex-wrap items-center gap-3">
-      <div className="relative min-w-56 flex-1">
-        <Search
-          aria-hidden="true"
-          className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-3 size-4 text-muted-foreground"
-        />
-        <Input
-          type="search"
-          aria-label={f.search}
-          placeholder={f.searchPlaceholder}
-          value={filters.search}
-          onChange={(e) => onChange("search", e.target.value)}
-          className="h-11 pl-9"
-        />
-      </div>
+    <search aria-label={f.label} className="flex flex-wrap items-center gap-2.5">
+      <SearchField
+        aria-label={f.search}
+        placeholder={f.searchPlaceholder}
+        value={filters.search}
+        onValueChange={(v) => onChange("search", v)}
+        className="min-w-56 flex-1"
+      />
       <ToggleGroup
-        type="single"
         variant="outline"
         aria-label={f.verdict}
-        value={filters.verdict}
-        onValueChange={(v) => v && onChange("verdict", v as VerdictFilter)}
+        value={[filters.verdict]}
+        onValueChange={([v]) => {
+          const next = VERDICTS.find((x) => x.value === v);
+          if (next) onChange("verdict", next.value);
+        }}
       >
         {VERDICTS.map(({ value, label }) => (
-          <ToggleGroupItem key={value} value={value} className="min-h-11 min-w-11 px-3">
+          <ToggleGroupItem key={value} value={value}>
             {label}
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <Select value={filters.label} onValueChange={(v) => onChange("label", v)}>
-        <SelectTrigger aria-label={f.labelField} className="h-11 w-40">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={ANY_LABEL}>{f.labelAny}</SelectItem>
-          {labels.map((name) => (
-            <SelectItem key={name} value={name}>
-              {name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <Select value={filters.date} onValueChange={(v) => onChange("date", v as DateFilter)}>
-        <SelectTrigger aria-label={f.date} className="h-11 w-40">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {DATES.map(({ value, label }) => (
-            <SelectItem key={value} value={value}>
-              {label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <Choice
+        label={f.labelField}
+        value={filters.label}
+        items={[
+          { value: ANY_LABEL, label: f.labelAny },
+          ...labels.map((name) => ({ value: name, label: name })),
+        ]}
+        onChange={(v) => onChange("label", v)}
+      />
+      <Choice
+        label={f.date}
+        value={filters.date}
+        items={DATES}
+        onChange={(v) => onChange("date", v)}
+      />
       {active ? (
         <Button variant="ghost" onClick={onReset}>
           {f.reset}

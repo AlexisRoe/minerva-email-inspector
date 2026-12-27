@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { legitCase, phishingCase } from "@/demo";
+import type { Anchor } from "@/ipc/bindings";
 import { buildSrcDoc } from "@/sandbox/SafeEmailFrame";
 import { buildBodyModel, plainText, withHighlights } from "./body-model";
 
@@ -99,4 +100,41 @@ test("plain text keeps paragraphs and drops markup", () => {
   expect(text).toContain("within 24 hours to avoid");
   expect(text).not.toMatch(/<|data-ea/);
   expect(plainText("")).toBe("");
+});
+
+const withAnchors = (...anchors: Anchor[]) =>
+  buildBodyModel(
+    { ...report, findings: [{ code: "x", severity: "risk", summary: "S", why: "", anchors }] },
+    html,
+  ).findings[0];
+
+test("every kind of indicator gives defanged evidence", () => {
+  const { domains, ips, images } = report.document.ioc;
+  const domain = withAnchors({ kind: "ioc", ioc: "domain", index: 0 });
+  expect(domain).toMatchObject({ area: "Domains", copyText: domain?.evidence[0]?.value });
+  expect(domains[0] && domain?.copyText).toBe(domains[0]?.domain.replaceAll(".", "[.]"));
+  const ip = withAnchors({ kind: "ioc", ioc: "ip", index: 0 });
+  expect(ip?.copyText).toBe(ips[0]?.value.replaceAll(".", "[.]"));
+  const image = withAnchors({ kind: "ioc", ioc: "image", index: 0 });
+  expect(images[0]?.src).toMatch(/^https:/);
+  expect(image?.copyText).toMatch(/^hxxps:/);
+});
+
+test("anchors that point at nothing give no evidence instead of failing", () => {
+  for (const anchor of [
+    { kind: "header", index: 999 },
+    { kind: "attachment", index: 999 },
+    { kind: "ioc", ioc: "link", index: 999 },
+    { kind: "ioc", ioc: "domain", index: 999 },
+    { kind: "ioc", ioc: "ip", index: 999 },
+    { kind: "ioc", ioc: "image", index: 999 },
+  ] satisfies Anchor[]) {
+    expect(withAnchors(anchor)).toMatchObject({ evidence: [], copyText: null });
+  }
+});
+
+test("the same evidence is listed once; a body marker that is gone sorts last", () => {
+  const link = { kind: "ioc", ioc: "link", index: 0 } as const;
+  expect(withAnchors(link, link)?.evidence).toHaveLength(2);
+  expect(withAnchors({ kind: "body", marker: 999 })).toMatchObject({ area: "Body", openIn: null });
 });

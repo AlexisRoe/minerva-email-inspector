@@ -1,4 +1,4 @@
-import { toast } from "sonner";
+import { toast } from "minerva-ui-lib/components/toast";
 import {
   useAddNote,
   useDeleteNote,
@@ -16,7 +16,7 @@ export function useCaseNotes(id: string) {
   const deleteNote = useDeleteNote();
   const setLabels = useSetLabels();
   const setVerdict = useSetUserVerdict();
-  const failed = () => toast.error(strings.caseMenu.actionFailed);
+  const failed = () => toast.add({ title: strings.caseMenu.actionFailed, priority: "high" });
   return {
     userVerdict: report.data?.user_verdict ?? null,
     notes: report.data?.notes ?? null,

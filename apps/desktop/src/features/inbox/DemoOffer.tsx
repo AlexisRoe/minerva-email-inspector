@@ -1,17 +1,30 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "minerva-ui-lib/components/button";
+import {
+  EmptyState,
+  EmptyStateContent,
+  EmptyStateDescription,
+  EmptyStateHeader,
+  EmptyStateTitle,
+} from "minerva-ui-lib/components/empty-state";
 import { strings } from "@/lib/strings";
+
+const t = strings.inbox;
 
 type DemoOfferProps = { onStart: () => void };
 
 /** Shown on an empty case list. */
 export function DemoOffer({ onStart }: DemoOfferProps) {
   return (
-    <div className="mt-6 flex flex-col items-start gap-2 text-sm text-muted-foreground">
-      <p>{strings.inbox.empty}</p>
-      <p>{strings.inbox.demoHint}</p>
-      <Button variant="outline" onClick={onStart}>
-        {strings.inbox.tryDemo}
-      </Button>
-    </div>
+    <EmptyState>
+      <EmptyStateHeader>
+        <EmptyStateTitle>{t.empty}</EmptyStateTitle>
+        <EmptyStateDescription>{t.demoHint}</EmptyStateDescription>
+      </EmptyStateHeader>
+      <EmptyStateContent>
+        <Button variant="secondary" onClick={onStart}>
+          {t.tryDemo}
+        </Button>
+      </EmptyStateContent>
+    </EmptyState>
   );
 }

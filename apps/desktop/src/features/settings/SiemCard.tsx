@@ -1,13 +1,16 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Button } from "minerva-ui-lib/components/button";
+import { CodeBlock } from "minerva-ui-lib/components/code-block";
+import { Field, FieldError, FieldLabel } from "minerva-ui-lib/components/field";
+import { Input } from "minerva-ui-lib/components/input";
+import { Text } from "minerva-ui-lib/components/text";
 import type { ReactNode } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
-import { FormField } from "@/components/FormField";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { ChoiceGroup } from "@/components/ChoiceGroup";
 import type { SiemSettings } from "@/lib/settings";
 import { strings } from "@/lib/strings";
 import { SecretField } from "./SecretField";
+import { SettingsCard } from "./SettingsCard";
 import { SwitchRow } from "./SwitchRow";
 import { fromSiemForm, type SiemForm, siemSchema, tokenSchema, toSiemForm } from "./schemas";
 
@@ -32,14 +35,10 @@ export function SiemCard(p: SiemCardProps) {
   const kind = useWatch({ control: form.control, name: "kind" });
   const errors = form.formState.errors;
   return (
-    <div className="grid gap-4">
-      <div>
-        <h4 className="font-medium">{t.title}</h4>
-        <p className="text-muted-foreground text-sm">{t.hint}</p>
-      </div>
+    <SettingsCard title={t.title} hint={t.hint}>
       <form
         noValidate
-        className="grid gap-4"
+        className="flex flex-col items-stretch gap-6"
         onSubmit={form.handleSubmit((v) => p.onSave(fromSiemForm(v)))}
       >
         <Controller
@@ -56,7 +55,7 @@ export function SiemCard(p: SiemCardProps) {
               control={form.control}
               name="kind"
               render={({ field }) => (
-                <Options
+                <ChoiceGroup
                   label={t.target}
                   value={field.value}
                   options={t.targets}
@@ -66,43 +65,27 @@ export function SiemCard(p: SiemCardProps) {
             />
           }
         />
-        {kind === "file" ? <p className="text-muted-foreground text-sm">{t.fileHint}</p> : null}
+        {kind === "file" ? <Text size="label">{t.fileHint}</Text> : null}
         {kind === "syslog" ? (
           <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
-            <FormField id="siem-host" label={t.host} error={errors.host?.message}>
-              <Input
-                id="siem-host"
-                autoComplete="off"
-                spellCheck={false}
-                className="h-11"
-                aria-invalid={errors.host ? true : undefined}
-                {...form.register("host")}
-              />
-            </FormField>
-            <FormField id="siem-port" label={t.port} error={errors.port?.message}>
-              <Input
-                id="siem-port"
-                type="number"
-                className="h-11"
-                aria-invalid={errors.port ? true : undefined}
-                {...form.register("port", { valueAsNumber: true })}
-              />
-            </FormField>
+            <Field invalid={Boolean(errors.host)}>
+              <FieldLabel>{t.host}</FieldLabel>
+              <Input autoComplete="off" spellCheck={false} {...form.register("host")} />
+              <FieldError match={Boolean(errors.host)}>{errors.host?.message}</FieldError>
+            </Field>
+            <Field invalid={Boolean(errors.port)}>
+              <FieldLabel>{t.port}</FieldLabel>
+              <Input inputMode="numeric" {...form.register("port", { valueAsNumber: true })} />
+              <FieldError match={Boolean(errors.port)}>{errors.port?.message}</FieldError>
+            </Field>
           </div>
         ) : null}
         {kind === "https" ? (
-          <FormField id="siem-url" label={t.url} error={errors.url?.message}>
-            <Input
-              id="siem-url"
-              type="url"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="https://"
-              className="h-11"
-              aria-invalid={errors.url ? true : undefined}
-              {...form.register("url")}
-            />
-          </FormField>
+          <Field invalid={Boolean(errors.url)}>
+            <FieldLabel>{t.url}</FieldLabel>
+            <Input type="url" autoComplete="off" spellCheck={false} {...form.register("url")} />
+            <FieldError match={Boolean(errors.url)}>{errors.url?.message}</FieldError>
+          </Field>
         ) : null}
         <Choice
           label={t.format}
@@ -112,7 +95,7 @@ export function SiemCard(p: SiemCardProps) {
               control={form.control}
               name="format"
               render={({ field }) => (
-                <Options
+                <ChoiceGroup
                   label={t.format}
                   value={field.value}
                   options={t.formats}
@@ -122,9 +105,9 @@ export function SiemCard(p: SiemCardProps) {
             />
           }
         />
-        <fieldset className="grid gap-1">
-          <legend className="mb-1 font-medium text-sm">{t.fields}</legend>
-          <p className="text-muted-foreground text-xs">{t.always}</p>
+        <fieldset className="flex flex-col gap-4">
+          <legend className="mb-2.5 font-bold text-body">{t.fields}</legend>
+          <Text size="label">{t.always}</Text>
           <Controller
             control={form.control}
             name="indicators"
@@ -146,7 +129,7 @@ export function SiemCard(p: SiemCardProps) {
                 control={form.control}
                 name="personal"
                 render={({ field }) => (
-                  <Options
+                  <ChoiceGroup
                     label={t.personal}
                     value={field.value}
                     options={t.personalOptions}
@@ -156,7 +139,7 @@ export function SiemCard(p: SiemCardProps) {
               />
             }
           />
-          <p className="text-muted-foreground text-xs">{t.never}</p>
+          <Text size="label">{t.never}</Text>
         </fieldset>
         <Controller
           control={form.control}
@@ -166,85 +149,53 @@ export function SiemCard(p: SiemCardProps) {
           )}
         />
         <div>
-          <Button type="submit" className="h-11">
+          <Button type="submit" variant="secondary">
             {strings.settings.save}
           </Button>
         </div>
       </form>
       {kind === "https" ? (
-        <div className="grid gap-2">
-          <p className="text-sm">
-            {p.tokenHint ? t.tokenStored(p.tokenHint) : strings.settings.notSet}
-          </p>
+        <div className="flex flex-col gap-4">
+          <Text>{p.tokenHint ? t.tokenStored(p.tokenHint) : strings.settings.notSet}</Text>
           <SecretField
-            id="siem-token"
             label={t.token}
             hint={t.tokenHint}
-            placeholder={t.tokenPlaceholder}
             submitLabel={t.saveToken}
             schema={tokenSchema}
             onSubmit={p.onSaveToken}
           />
         </div>
       ) : null}
-      <div className="flex flex-wrap gap-2">
-        <Button variant="outline" className="h-11" onClick={p.onTest}>
+      <div className="flex flex-wrap gap-2.5">
+        <Button variant="ghost" onClick={p.onTest}>
           {t.test}
         </Button>
-        <Button variant="outline" className="h-11" onClick={p.onPreview}>
+        <Button variant="ghost" onClick={p.onPreview}>
           {t.preview}
         </Button>
       </div>
       {p.previewText !== null ? (
-        <figure className="grid gap-1">
-          <figcaption className="font-medium text-sm">{t.previewTitle}</figcaption>
-          <pre className="max-h-80 overflow-auto rounded-md bg-muted p-3 font-mono text-xs">
+        <section className="flex flex-col gap-2.5">
+          <Text>
+            <strong>{t.previewTitle}</strong>
+          </Text>
+          <CodeBlock aria-label={t.previewTitle} className="max-h-80">
             {p.previewText}
-          </pre>
-        </figure>
+          </CodeBlock>
+        </section>
       ) : null}
-    </div>
+    </SettingsCard>
   );
 }
 
 function Choice(props: { label: string; error?: string | undefined; control: ReactNode }) {
   return (
-    <div className="grid gap-1.5">
-      <span className="font-medium text-sm">{props.label}</span>
+    <Field invalid={Boolean(props.error)} className="items-start">
+      <FieldLabel nativeLabel={false} render={<div />}>
+        {props.label}
+      </FieldLabel>
       {props.control}
-      {props.error ? (
-        <p role="alert" className="text-destructive text-xs">
-          {props.error}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-function Options<K extends string>(props: {
-  label: string;
-  value: K;
-  options: Record<K, string>;
-  onChange: (value: K) => void;
-}) {
-  const keys = Object.keys(props.options) as K[];
-  return (
-    <ToggleGroup
-      type="single"
-      variant="outline"
-      aria-label={props.label}
-      value={props.value}
-      onValueChange={(v) => {
-        const next = keys.find((k) => k === v);
-        if (next) props.onChange(next);
-      }}
-      className="flex-wrap justify-start"
-    >
-      {keys.map((k) => (
-        <ToggleGroupItem key={k} value={k} className="min-h-11 px-3">
-          {props.options[k]}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+      <FieldError match={Boolean(props.error)}>{props.error}</FieldError>
+    </Field>
   );
 }

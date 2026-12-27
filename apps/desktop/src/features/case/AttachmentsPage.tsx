@@ -1,13 +1,21 @@
 import { useParams } from "@tanstack/react-router";
-import { SubBar, SubBarTabs } from "@/components/SubBar";
-import { Tabs, TabsContent, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "minerva-ui-lib/components/select";
+import { Text } from "minerva-ui-lib/components/text";
+import { UntrustedText } from "minerva-ui-lib/security";
+import { FindingList } from "@/components/custom/FindingList";
 import { strings } from "@/lib/strings";
 import { AttachmentItem } from "./AttachmentItem";
+import { NotReady, SectionTitle, Split } from "./CaseView";
 import { FindingDetail } from "./FindingDetail";
-import { HeaderFindings } from "./HeaderFindings";
 import { HexDialog } from "./HexDialog";
 import { LookFor } from "./LookFor";
-import { useAttachmentsTab } from "./use-attachments-tab";
+import { type AttachmentsTab, useAttachmentsTab } from "./use-attachments-tab";
 
 const t = strings.attachments;
 
@@ -15,81 +23,75 @@ export function AttachmentsPage() {
   // Rendered only under /case/$id, which validates the id.
   const { id = "" } = useParams({ strict: false });
   const a = useAttachmentsTab(id);
-
-  const title = <h2 className="sr-only">{strings.case.attachments}</h2>;
   if (!a.ready) {
     return (
-      <>
-        {title}
-        {a.failed ? (
-          <p role="alert">{t.loadFailed}</p>
-        ) : (
-          <p className="text-muted-foreground">{t.loading}</p>
-        )}
-      </>
+      <NotReady
+        title={strings.case.attachments}
+        failed={a.failed}
+        loading={t.loading}
+        loadFailed={t.loadFailed}
+      />
     );
   }
-
   return (
-    <Tabs value={a.filter} onValueChange={a.setFilter} className="gap-4">
-      {title}
-      {a.total > 0 ? (
-        <SubBar>
-          {/* Scrolls sideways when there are many attachments. */}
-          <SubBarTabs aria-label={t.filter}>
-            <TabsTrigger value="all">
-              {t.all} <span className="text-muted-foreground tabular-nums">{a.total}</span>
-            </TabsTrigger>
-            {a.chips.map((c) => (
-              <TabsTrigger key={c.id} value={c.id} title={c.name}>
-                <span className="max-w-64 truncate">{c.name}</span>
-                <span className="text-muted-foreground tabular-nums">{c.size}</span>
-              </TabsTrigger>
-            ))}
-          </SubBarTabs>
-        </SubBar>
-      ) : null}
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        {a.total === 0 ? (
-          <p className="rounded-xl border bg-card p-6 text-muted-foreground">{t.noAttachments}</p>
-        ) : (
-          // One panel whose value follows the filter: the cards are filtered, not split by tab.
-          <TabsContent value={a.filter} className="flex min-w-0 flex-col gap-4">
-            {a.cards.map((c) => (
-              <AttachmentItem
-                key={c.id}
-                card={c}
-                focused={a.focused.includes(c.index)}
-                saving={a.saving === c.id}
-                onInspect={() => a.inspect(c)}
-                onSave={() => a.saveZip(c)}
-                onCopyHash={() => a.copyHash(c)}
-              />
-            ))}
-          </TabsContent>
-        )}
-        <aside className="flex flex-col gap-6">
-          <div className="rounded-xl border bg-card p-6">
+    <section className="flex flex-col gap-4">
+      <SectionTitle>{strings.case.attachments}</SectionTitle>
+      <Split
+        aside={
+          <>
             {a.selectedFinding ? (
               <FindingDetail
                 finding={a.selectedFinding}
                 onBack={a.clearSelection}
                 onOpenIn={a.showAttachment}
-                onCopy={a.copy}
               />
             ) : (
-              <HeaderFindings
+              <FindingList
+                title={t.findingsTitle}
+                description={t.findingsCount(a.findings.length)}
                 findings={a.findings}
                 onSelect={a.select}
-                title={t.findingsTitle}
-                count={t.findingsCount}
               />
             )}
-          </div>
-          {a.lookFor.length > 0 ? <LookFor items={a.lookFor} title={t.lookFor} /> : null}
-        </aside>
-      </div>
-      <HexDialog view={a.hex} />
-    </Tabs>
+            {a.lookFor.length > 0 ? <LookFor items={a.lookFor} title={t.lookFor} /> : null}
+          </>
+        }
+      >
+        {a.files.length > 1 ? <FileFilter tab={a} /> : null}
+        {a.files.length === 0 ? <Text>{t.noAttachments}</Text> : null}
+        {a.cards.map((c) => (
+          <AttachmentItem
+            key={c.id}
+            card={c}
+            focused={a.focused.includes(c.index)}
+            saving={a.saving === c.id}
+            onInspect={() => a.inspect(c)}
+            onSave={() => a.saveZip(c)}
+          />
+        ))}
+      </Split>
+      <HexDialog {...a.hex} />
+    </section>
+  );
+}
+
+function FileFilter({ tab: a }: { tab: AttachmentsTab }) {
+  const items = [
+    { value: "all", label: t.allFiles(a.files.length) },
+    ...a.files.map((f) => ({ value: f.id, label: <UntrustedText text={f.name} /> })),
+  ];
+  return (
+    <Select items={items} value={a.filter} onValueChange={(v) => a.setFilter(String(v))}>
+      <SelectTrigger aria-label={t.filter} className="max-w-md">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {items.map((i) => (
+          <SelectItem key={i.value} value={i.value}>
+            {i.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }

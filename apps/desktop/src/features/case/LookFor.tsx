@@ -1,33 +1,31 @@
-import { ArrowRight } from "lucide-react";
+import { Heading } from "minerva-ui-lib/components/heading";
+import { Text } from "minerva-ui-lib/components/text";
+import { UntrustedText } from "minerva-ui-lib/security";
+import { ToneBadge } from "@/components/ToneBadge";
 import { strings } from "@/lib/strings";
-import { cn } from "@/lib/utils";
 import type { LookForItem } from "./headers-model";
-import { TONE_DOT, TONE_TEXT } from "./tone";
 
 type LookForProps = { items: readonly LookForItem[]; title?: string };
 
 /** What a clean message would show, and what this one shows. */
 export function LookFor({ items, title = strings.headers.lookFor }: LookForProps) {
   return (
-    <section aria-labelledby="look-for-title" className="rounded-xl border bg-muted/40 p-6">
-      <h3 id="look-for-title" className="font-semibold text-lg">
+    <section aria-labelledby="look-for-title" className="flex flex-col gap-2.5">
+      <Heading level={3} size="lead" id="look-for-title">
         {title}
-      </h3>
-      <ul className="mt-4 flex flex-col gap-4">
+      </Heading>
+      <ul className="flex flex-col border-border border-t">
         {items.map((i) => (
-          <li key={i.id} className="flex gap-3">
-            <span
-              aria-hidden="true"
-              className={cn("mt-2 size-2 shrink-0 rounded-full", TONE_DOT[i.tone])}
-            />
-            <p>
-              {i.expect}{" "}
-              <span className={cn("font-semibold", TONE_TEXT[i.tone])}>
-                <ArrowRight aria-hidden="true" className="inline size-4" />{" "}
-                <span className="sr-only">: </span>
-                {i.result}
-              </span>
-            </p>
+          <li key={i.id} className="flex flex-col gap-1 border-border border-b py-3">
+            <Text size="label">{i.expect}</Text>
+            <span className="flex flex-wrap items-center gap-2 text-label">
+              <strong>
+                <UntrustedText text={i.result} />
+              </strong>
+              {i.tone === "risk" || i.tone === "caution" ? (
+                <ToneBadge tone={i.tone}>{strings.tone[i.tone]}</ToneBadge>
+              ) : null}
+            </span>
           </li>
         ))}
       </ul>

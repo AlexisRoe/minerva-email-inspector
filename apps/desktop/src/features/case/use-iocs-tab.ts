@@ -1,10 +1,9 @@
+import { toast } from "minerva-ui-lib/components/toast";
 import { useState } from "react";
-import { toast } from "sonner";
 import { CommandError, useCheckUrl, useHeaders, useReport, useSafeBody } from "@/ipc/queries";
 import { defangedIocText } from "@/lib/defang";
 import { strings } from "@/lib/strings";
 import { type BodyFinding, buildBodyModel } from "./body-model";
-import { copyDefanged } from "./copy-defanged";
 import type { HeaderField, Tone } from "./headers-model";
 import {
   findingsFor,
@@ -73,7 +72,10 @@ export function useIocsTab(id: string) {
     flaggedOnly ? list.filter(isFlagged) : list;
 
   const runCheck = (index: number) =>
-    checkUrl.mutate({ id, linkIndex: index }, { onError: (e) => toast.error(checkError(e)) });
+    checkUrl.mutate(
+      { id, linkIndex: index },
+      { onError: (e) => toast.add({ title: checkError(e), priority: "high" }) },
+    );
 
   return {
     ready: true as const,
@@ -98,8 +100,9 @@ export function useIocsTab(id: string) {
     ips: keep(model.ips),
     images: keep(model.images),
     flaggedOnly,
-    toggleFlaggedOnly: () => setFlaggedOnly((f) => !f),
-    copyAll: () => copyDefanged(defangedIocText(stored.report.document.ioc), t.copied),
+    setFlaggedOnly,
+    /** Every indicator of the email, defanged. */
+    allText: defangedIocText(stored.report.document.ioc),
     findings,
     selectedFinding,
     focused:
@@ -108,7 +111,6 @@ export function useIocsTab(id: string) {
     clearSelection: () => setSelectedN(null),
     /** "Open in IOCs" from the detail card: show all rows so the outlined one is visible. */
     showInTable: () => setFlaggedOnly(false),
-    copy: copyDefanged,
     lookFor: iocLookFor(view, model, ctx),
     checking: checkUrl.isPending ? (checkUrl.variables?.linkIndex ?? null) : null,
     /** "Check URL": the VirusTotal notice comes first, once per session. */

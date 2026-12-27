@@ -8,7 +8,6 @@ import {
   plainText,
   withHighlights,
 } from "./body-model";
-import { copyDefanged } from "./copy-defanged";
 
 export type BodyView = "rendered" | "plain" | "source";
 
@@ -49,6 +48,5 @@ export function useBody(id: string) {
     select: (f: BodyFinding) => setSelectedN(f.n),
     clearSelection: () => setSelectedN(null),
     openIn: (section: CaseSection) => navigate({ to: ROUTES[section], params: { id } }),
-    copy: copyDefanged,
   };
 }

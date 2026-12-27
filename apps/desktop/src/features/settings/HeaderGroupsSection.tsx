@@ -1,10 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus, Trash2 } from "lucide-react";
+import { Button } from "minerva-ui-lib/components/button";
+import { Field, FieldError, FieldLabel } from "minerva-ui-lib/components/field";
+import { IconButton } from "minerva-ui-lib/components/icon-button";
+import { Input } from "minerva-ui-lib/components/input";
+import { Textarea } from "minerva-ui-lib/components/textarea";
+import { PlusIcon, TrashIcon } from "minerva-ui-lib/icons";
 import { useFieldArray, useForm } from "react-hook-form";
-import { FormField } from "@/components/FormField";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { ErrorAlert } from "@/components/ErrorAlert";
 import type { HeaderGroup } from "@/lib/settings";
 import { strings } from "@/lib/strings";
 import { fromGroupsForm, type HeaderGroupsForm, headerGroupsSchema, toGroupsForm } from "./schemas";
@@ -25,74 +27,50 @@ export function HeaderGroupsSection({ groups, onSave }: HeaderGroupsSectionProps
   });
   const list = useFieldArray({ control: form.control, name: "groups" });
   const errors = form.formState.errors.groups;
+  const listError = errors?.root?.message ?? errors?.message;
   return (
     <form
       noValidate
       onSubmit={form.handleSubmit((v) => onSave(fromGroupsForm(v)))}
-      className="grid gap-4"
+      className="flex flex-col gap-6"
     >
-      <ul className="grid gap-4">
+      <ul className="flex flex-col border-border border-t">
         {list.fields.map((field, i) => {
           const name = form.getValues(`groups.${i}.name`) || t.newGroup;
+          const nameError = errors?.[i]?.name?.message;
+          const headersError = errors?.[i]?.headers?.message;
           return (
             <li
               key={field.id}
-              className="grid gap-2 rounded-md border p-3 sm:grid-cols-[14rem_1fr_auto]"
+              className="grid items-start gap-4 border-border border-b py-4 sm:grid-cols-[14rem_1fr_auto]"
             >
-              <FormField id={`group-${i}-name`} label={t.name} error={errors?.[i]?.name?.message}>
-                <Input
-                  id={`group-${i}-name`}
-                  className="h-11"
-                  aria-invalid={errors?.[i]?.name ? true : undefined}
-                  {...form.register(`groups.${i}.name`)}
-                />
-              </FormField>
-              <FormField
-                id={`group-${i}-headers`}
-                label={t.headers}
-                error={errors?.[i]?.headers?.message}
-              >
-                <Textarea
-                  id={`group-${i}-headers`}
-                  rows={3}
-                  spellCheck={false}
-                  className="font-mono text-xs"
-                  aria-invalid={errors?.[i]?.headers ? true : undefined}
-                  {...form.register(`groups.${i}.headers`)}
-                />
-              </FormField>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-11 self-end"
-                aria-label={t.remove(name)}
-                onClick={() => list.remove(i)}
-              >
-                <Trash2 aria-hidden="true" />
-              </Button>
+              <Field invalid={Boolean(nameError)}>
+                <FieldLabel>{t.name}</FieldLabel>
+                <Input {...form.register(`groups.${i}.name`)} />
+                <FieldError match={Boolean(nameError)}>{nameError}</FieldError>
+              </Field>
+              <Field invalid={Boolean(headersError)}>
+                <FieldLabel>{t.headers}</FieldLabel>
+                <Textarea rows={3} spellCheck={false} {...form.register(`groups.${i}.headers`)} />
+                <FieldError match={Boolean(headersError)}>{headersError}</FieldError>
+              </Field>
+              <IconButton aria-label={t.remove(name)} onClick={() => list.remove(i)}>
+                <TrashIcon size={16} />
+              </IconButton>
             </li>
           );
         })}
       </ul>
-      {errors?.root?.message || errors?.message ? (
-        <p role="alert" className="text-destructive text-xs">
-          {errors?.root?.message ?? errors?.message}
-        </p>
-      ) : null}
-      <div className="flex flex-wrap gap-2">
+      {listError ? <ErrorAlert title={listError} /> : null}
+      <div className="flex flex-wrap gap-2.5">
+        <Button type="submit">{strings.settings.save}</Button>
         <Button
-          type="button"
-          variant="outline"
-          className="h-11"
+          variant="secondary"
           disabled={list.fields.length >= MAX_GROUPS}
           onClick={() => list.append({ name: "", headers: "" })}
         >
-          <Plus aria-hidden="true" />
+          <PlusIcon size={16} />
           {t.add}
-        </Button>
-        <Button type="submit" className="h-11">
-          {strings.settings.save}
         </Button>
       </div>
     </form>
