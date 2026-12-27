@@ -27,8 +27,8 @@ type IocTableProps<R> = {
 /** Defanged indicator: monospace text, never a link. */
 function Indicator({ value }: { value: string }) {
   return (
-    <Code className="wrap-anywhere">
-      <UntrustedText text={value} maxLength={2048} />
+    <Code>
+      <UntrustedText text={value} maxLength={2048} className="wrap-anywhere" />
     </Code>
   );
 }
@@ -98,9 +98,7 @@ export function LinksTable({ checking, onCheck, ...p }: LinksTableProps) {
       {(l) => (
         <>
           <TableCell className="min-w-32 align-top">
-            <span className="wrap-anywhere">
-              <UntrustedText text={l.text} />
-            </span>
+            <UntrustedText text={l.text} className="wrap-anywhere" />
             <Text size="caption">{l.kind}</Text>
           </TableCell>
           <TableCell className="min-w-48 align-top">
@@ -134,7 +132,7 @@ export function DomainsTable(p: IocTableProps<DomainRow>) {
       <Frame {...p} label={t.domains} columns={[t.domain, t.appearsIn, t.check, t.actions]}>
         {(d) => (
           <>
-            <TableCell className="min-w-40 align-top">
+            <TableCell className="min-w-32 align-top">
               <Indicator value={d.domain} />
             </TableCell>
             <TableCell className="align-top">{d.appearsIn}</TableCell>
@@ -166,8 +164,8 @@ export function IpsTable(p: IocTableProps<IpRow>) {
               <Text size="caption">{ip.scope}</Text>
             </TableCell>
             <TableCell className="align-top">{ip.appearsIn}</TableCell>
-            <TableCell className="wrap-anywhere min-w-40 align-top font-mono">
-              {ip.rdns ? <UntrustedText text={ip.rdns} /> : t.nowhere}
+            <TableCell className="min-w-40 align-top font-mono">
+              {ip.rdns ? <UntrustedText text={ip.rdns} className="wrap-anywhere" /> : t.nowhere}
             </TableCell>
             <TableCell className="align-top">
               <Checks checks={ip.checks} findings={ip.findings} />
@@ -186,8 +184,8 @@ export function ImagesTable(p: IocTableProps<ImageRow>) {
     <Frame {...p} label={t.images} columns={[t.image, t.source, t.preview, t.check]}>
       {(img) => (
         <>
-          <TableCell className="wrap-anywhere min-w-32 align-top">
-            <UntrustedText text={img.name} />
+          <TableCell className="min-w-32 align-top">
+            <UntrustedText text={img.name} className="wrap-anywhere" />
             <Text size="caption">
               <UntrustedText text={img.meta} />
             </Text>

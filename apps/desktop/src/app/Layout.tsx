@@ -19,7 +19,7 @@ export function Layout() {
       <SidebarInset>
         <div className="mx-auto flex max-w-7xl flex-col gap-8 p-4 pt-8 md:p-8">
           {demo.enabled ? (
-            <div className="-mb-4">
+            <div className="-mb-4 -ml-4">
               <DemoBadge onExit={demo.locked ? undefined : () => demo.setEnabled(false)} />
             </div>
           ) : null}

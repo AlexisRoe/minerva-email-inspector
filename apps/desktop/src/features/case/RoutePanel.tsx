@@ -95,7 +95,7 @@ function HopStep({ hop: h }: { hop: Hop }) {
       <WorkflowStepHeader icon={h.step === 1 ? <MailIcon /> : <ArrowRightIcon />}>
         <WorkflowStepTitle render={(props) => <h4 {...props} />}>{t.hop(h.step)}</WorkflowStepTitle>
         {h.step === 1 ? <Badge variant="outline">{t.origin}</Badge> : null}
-        {h.delay ? <Text size="data">{t.delay(h.delay)}</Text> : null}
+        {h.delay ? <Text size="label">{t.delay(h.delay)}</Text> : null}
       </WorkflowStepHeader>
       <WorkflowStepContent>
         <DescriptionList>

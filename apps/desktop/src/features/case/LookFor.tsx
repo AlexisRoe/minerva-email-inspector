@@ -1,10 +1,5 @@
-import {
-  DescriptionDetails,
-  DescriptionItem,
-  DescriptionList,
-  DescriptionTerm,
-} from "minerva-ui-lib/components/description-list";
 import { Heading } from "minerva-ui-lib/components/heading";
+import { Text } from "minerva-ui-lib/components/text";
 import { UntrustedText } from "minerva-ui-lib/security";
 import { ToneBadge } from "@/components/ToneBadge";
 import { strings } from "@/lib/strings";
@@ -19,21 +14,21 @@ export function LookFor({ items, title = strings.headers.lookFor }: LookForProps
       <Heading level={3} size="lead" id="look-for-title">
         {title}
       </Heading>
-      <DescriptionList>
+      <ul className="flex flex-col border-border border-t">
         {items.map((i) => (
-          <DescriptionItem key={i.id}>
-            <DescriptionTerm>{i.expect}</DescriptionTerm>
-            <DescriptionDetails>
-              <span className="flex flex-wrap items-center gap-2">
+          <li key={i.id} className="flex flex-col gap-1 border-border border-b py-3">
+            <Text size="label">{i.expect}</Text>
+            <span className="flex flex-wrap items-center gap-2 text-label">
+              <strong>
                 <UntrustedText text={i.result} />
-                {i.tone === "risk" || i.tone === "caution" ? (
-                  <ToneBadge tone={i.tone}>{strings.tone[i.tone]}</ToneBadge>
-                ) : null}
-              </span>
-            </DescriptionDetails>
-          </DescriptionItem>
+              </strong>
+              {i.tone === "risk" || i.tone === "caution" ? (
+                <ToneBadge tone={i.tone}>{strings.tone[i.tone]}</ToneBadge>
+              ) : null}
+            </span>
+          </li>
         ))}
-      </DescriptionList>
+      </ul>
     </section>
   );
 }

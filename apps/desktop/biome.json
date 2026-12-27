@@ -43,6 +43,16 @@
           "options": {
             "patterns": [
               {
+                "group": [
+                  "lucide-react",
+                  "@base-ui/react",
+                  "@base-ui/react/*",
+                  "radix-ui",
+                  "sonner"
+                ],
+                "message": "Use minerva-ui-lib. Parts it lacks are built in src/components/custom/. See docs/agents/ui-components.md."
+              },
+              {
                 "group": ["@tauri-apps/api", "@tauri-apps/api/*"],
                 "message": "Only src/ipc/ may talk to Tauri. Use the hooks in src/ipc/ instead."
               }
@@ -86,6 +96,16 @@
               "options": {
                 "patterns": [
                   {
+                    "group": [
+                      "lucide-react",
+                      "@base-ui/react",
+                      "@base-ui/react/*",
+                      "radix-ui",
+                      "sonner"
+                    ],
+                    "message": "Use minerva-ui-lib. Parts it lacks are built in src/components/custom/. See docs/agents/ui-components.md."
+                  },
+                  {
                     "group": ["@tauri-apps/api", "@tauri-apps/api/*"],
                     "message": "Only src/ipc/ may talk to Tauri. Use the hooks in src/ipc/ instead."
                   },
@@ -96,6 +116,30 @@
                   {
                     "group": ["**/use-*-store"],
                     "message": "Zustand stores are read in hooks, not in views or components. See docs/agents/frontend.md#views-components-hooks."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/components/custom/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@tauri-apps/api", "@tauri-apps/api/*"],
+                    "message": "Only src/ipc/ may talk to Tauri. Use the hooks in src/ipc/ instead."
+                  },
+                  {
+                    "group": ["@/ipc/*", "**/ipc/*", "**/use-*-store"],
+                    "message": "Views and components get data via props or a hook. See docs/agents/frontend.md#views-components-hooks."
                   }
                 ]
               }

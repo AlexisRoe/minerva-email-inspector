@@ -31,7 +31,7 @@ type HeaderTableProps = {
   focused: readonly number[];
 };
 
-/** Field / value / group / check. Names and values are hostile text. */
+/** Field with its group / value / check. Names and values are hostile text. */
 export function HeaderTable({ rows, focused }: HeaderTableProps) {
   if (rows.length === 0) return <Text>{t.noMatch}</Text>;
   return (
@@ -40,20 +40,24 @@ export function HeaderTable({ rows, focused }: HeaderTableProps) {
         <TableRow>
           <TableHead>{t.field}</TableHead>
           <TableHead>{t.value}</TableHead>
-          <TableHead>{t.group}</TableHead>
           <TableHead>{t.check}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {rows.map((r) => (
           <TableRow key={r.index} data-selected={focused.includes(r.index) ? "" : undefined}>
-            <TableCell className="min-w-40 align-top font-mono wrap-anywhere">
-              <UntrustedText text={r.name} />
+            <TableCell className="min-w-40 align-top font-mono">
+              <UntrustedText text={r.name} className="wrap-anywhere" />
+              {r.group ? (
+                <Text size="caption">
+                  <span className="sr-only">{t.group}: </span>
+                  {r.group}
+                </Text>
+              ) : null}
             </TableCell>
-            <TableCell className="min-w-64 align-top font-mono wrap-anywhere">
-              <UntrustedText text={r.value} maxLength={MAX_VALUE} />
+            <TableCell className="min-w-64 align-top font-mono">
+              <UntrustedText text={r.value} maxLength={MAX_VALUE} className="wrap-anywhere" />
             </TableCell>
-            <TableCell className="align-top">{r.group}</TableCell>
             <TableCell className="align-top">
               {r.flag ? <ToneBadge tone={r.tone ?? "caution"}>{r.flag}</ToneBadge> : null}
             </TableCell>

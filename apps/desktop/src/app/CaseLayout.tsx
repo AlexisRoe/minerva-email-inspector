@@ -1,4 +1,4 @@
-import { Outlet, useParams } from "@tanstack/react-router";
+import { Outlet, useLocation, useParams } from "@tanstack/react-router";
 import { CaseActions } from "@/components/CaseActions";
 import { CaseHeader } from "@/components/CaseHeader";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -13,6 +13,7 @@ const t = strings.caseMenu;
 export function CaseLayout() {
   // Rendered only under /case/$id, which validates the id.
   const { id = "" } = useParams({ strict: false });
+  const pathname = useLocation({ select: (l) => l.pathname });
   const m = useCaseMenu(id);
   const n = useCaseNotes(id);
   return (
@@ -20,6 +21,7 @@ export function CaseLayout() {
       <CaseHeader
         id={id}
         data={m.data}
+        detailsOpen={pathname.endsWith("/dashboard")}
         actions={
           <>
             <NotesDrawer

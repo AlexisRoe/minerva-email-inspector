@@ -28,7 +28,7 @@ export function FindingDetail({ finding: f, onBack, onOpenIn }: FindingDetailPro
   const { openIn, copyText } = f;
   return (
     <section aria-labelledby="finding-title" className="flex flex-col items-start gap-4">
-      <Button variant="ghost" onClick={onBack}>
+      <Button variant="ghost" className="-ml-4" onClick={onBack}>
         <ArrowLeftIcon size={16} />
         {t.allFindings}
       </Button>
