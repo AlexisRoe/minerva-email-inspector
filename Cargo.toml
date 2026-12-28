@@ -29,7 +29,7 @@ tauri = { version = "=2.13.0", default-features = false }
 tauri-build = "=2.8.0"
 tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
 tokio = { version = "=1.54.1", default-features = false }
-tracing = "=0.1.44"
+tracing = "=0.1.45"
 tracing-subscriber = { version = "=0.3.23", default-features = false }
 insta = { version = "=1.49.0", features = ["json", "redactions"] }
 
